@@ -1,0 +1,1 @@
+PASS: generated orange rune is interactive; locked in combat, out of range and paused; damage buff applied once; green station restores 25 HP / 30 hunger once.

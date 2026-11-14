@@ -68,7 +68,7 @@ public class LootChest : MonoBehaviour
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p.transform;
         }
-        if (player == null || Vector2.Distance(player.position, transform.position) > interactionDistance)
+        if (player == null || !CanInteract(player))
             return;
         PlayerStats stats = player.GetComponent<PlayerStats>();
         if (stats != null && stats.IsDead) return;
@@ -77,7 +77,7 @@ public class LootChest : MonoBehaviour
 
     public void Open()
     {
-        if (opened) return;
+        if (opened || (player != null && !CanInteract(player))) return;
         opened = true;
         UpdateSprite();
         int count = Random.Range(Mathf.Max(1, minRewards), Mathf.Max(minRewards, maxRewards) + 1);
@@ -164,11 +164,27 @@ public class LootChest : MonoBehaviour
         }
     }
 
+    public bool CanInteract(Transform actor)
+    {
+        if (actor == null || Vector2.Distance(actor.position, transform.position) > interactionDistance) return false;
+        foreach (var hit in Physics2D.LinecastAll(actor.position, transform.position))
+        {
+            var collider = hit.collider;
+            if (collider == null || collider.isTrigger || collider.transform.IsChildOf(actor) || collider.transform.IsChildOf(transform)) continue;
+            return false;
+        }
+        return true;
+    }
+
     void OnGUI()
     {
-        if (opened || player == null) return;
-        if (Vector2.Distance(player.position, transform.position) > interactionDistance) return;
-        Rect box = new Rect((Screen.width - 230f) / 2f, Screen.height - 140f, 230f, 35f);
-        GUI.Box(box, "[E] Otvorit truhlicu");
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
+        {
+            if (opened || player == null) return;
+            if (!CanInteract(player)) return;
+            Rect box = new Rect((RefactoryUILayout.Width - 230f) / 2f, RefactoryUILayout.Height - 225f, 230f, 35f);
+            GUI.Box(box, "[E] Otvorit truhlicu");
+        }
     }
 }

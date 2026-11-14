@@ -121,8 +121,14 @@ public class DungeonBalanceAndDetails : MonoBehaviour
         {
             Color color = GetRoomAccent(kind);
             // Znacky su viditelne, ale nema ich zmysel prechadzat ako prekazku.
-            CreateDecoration(room.transform, "RoomRune", runeSprite,
+            var rune = CreateDecoration(room.transform, "RoomRune", runeSprite,
                 new Vector2(0f, -size.y * 0.26f), 1.65f, color, -8);
+            if (kind == DungeonRoomKind.Maze)
+            {
+                var content = room.GetComponent<DungeonRoomContent>();
+                if (content != null && content.Maze != null) rune.transform.localPosition = content.Maze.Position(content.Maze.portals[0], content.CellSize);
+            }
+            rune.AddComponent<DungeonRuneStation>().Setup(room, kind);
         }
 
         if (placeWallLamps && kind != DungeonRoomKind.Start && kind != DungeonRoomKind.Rest)

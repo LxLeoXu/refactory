@@ -1,0 +1,25 @@
+{
+  "changedFiles": [
+    "Assets/_Project/Scripts/Core/RunManager.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonBalanceAndDetails.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonGenerator.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonRoomExtras.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonSpikeTrap.cs",
+    "Assets/_Project/Scripts/Dungeon/LootChest.cs",
+    "Assets/_Project/Scripts/Dungeon/Room.cs"
+  ],
+  "newAssets": [
+    "Assets/Editor/DungeonUpgradeTools.cs",
+    "Assets/Resources/DungeonContentProfile.asset",
+    "Assets/_Project/Prefabs/FactoryLayoutPrototype.prefab",
+    "Assets/_Project/Scripts/Dungeon/DungeonContentProfile.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonLayout.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonMazeLayout.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonRoomContent.cs",
+    "Assets/_Project/Scripts/Factory/FactoryLayoutAuthoring.cs",
+    "Assets/_Project/Scripts/Factory/FactoryLayoutDefinition.cs",
+    "Assets/_Project/Settings/FactoryLayout_Default.asset"
+  ],
+  "changedExistingScenesImagesMetasOrSettings": [],
+  "pngCount": 109
+}

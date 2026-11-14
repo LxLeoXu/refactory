@@ -44,6 +44,13 @@ private float timer;
         if (crafting == null)
             crafting = FindFirstObjectByType<CraftingSystem>();
 
+        if (recipeId == "weapon_part_recipe" && GetComponent<FactoryWeaponForge>() == null)
+        {
+            var forge = gameObject.AddComponent<FactoryWeaponForge>();
+            forge.player = player;
+            forge.crafting = crafting;
+        }
+
         if (crafting == null)
             Debug.LogError("FactoryMachine: CraftingSystem missing!");
     }
@@ -64,6 +71,10 @@ private float timer;
                 Debug.Log(machineName + ": Production finished!");
             }
         }
+
+        // Production continues while a menu is open, but input must not leak through it.
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        if (player != null && player.GetComponent<PlayerStats>() is PlayerStats stats && stats.IsDead) return;
 
         // Interaction
         if (player == null || Keyboard.current == null)
@@ -188,64 +199,69 @@ private float timer;
 
     void OnGUI()
     {
-        if (player == null)
-            return;
-
-        float distance = Vector2.Distance(
-            transform.position,
-            player.position
-        );
-
-        if (distance > interactionRange)
-            return;
-
-        float width = Mathf.Min(320f, Screen.width - 20f);
-        float x = Screen.width - width - 10f;
-        float y = Mathf.Max(10f, Screen.height - 210f);
-
-        string text = machineName + "\n\n";
-
-        if (isReady)
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
         {
-            text += "Production complete!\n";
-            text += outputItemId + " x" + outputAmount;
-            text += "\n\n[E] Collect";
-        }
-        else if (isProducing)
-        {
-            text += "Producing...\n";
-            text += "Time remaining: " + timer.ToString("0.0") + "s";
-        }
-        else
-        {
-            CraftingRecipe recipe = GetRecipe();
+            if (player == null)
+                return;
 
-            if (recipe == null)
+            float distance = Vector2.Distance(
+                transform.position,
+                player.position
+            );
+
+            if (distance > interactionRange)
+                return;
+
+            float width = Mathf.Min(320f, RefactoryUILayout.Width - 20f);
+            float x = (RefactoryUILayout.Width - width) * 0.5f;
+            float y = 150f;
+
+            string text = machineName + "\n\n";
+
+            if (isReady)
             {
-                text += "Recipe not found!";
+                text += "Production complete!\n";
+                text += outputItemId + " x" + outputAmount;
+                text += "\n\n[E] Collect";
+            }
+            else if (isProducing)
+            {
+                text += "Producing...\n";
+                text += "Time remaining: " + timer.ToString("0.0") + "s";
+                text += "\n" + Mathf.RoundToInt((1f - timer / Mathf.Max(0.1f, productionTime)) * 100f) + "%";
             }
             else
             {
-                text += "Result: " + recipe.resultItemId + "\n";
+                CraftingRecipe recipe = GetRecipe();
 
-                var costs = GetIngredients(recipe);
-
-                if (costs != null && inventory != null)
+                if (recipe == null)
                 {
-                    foreach (var cost in costs)
-                    {
-                        text += cost.Key + ": ";
-                        text += inventory.GetItemCount(cost.Key);
-                        text += "/" + cost.Value + "\n";
-                    }
+                    text += "Recipe not found!";
                 }
+                else
+                {
+                    text += "Result: " + recipe.resultItemId + "\n";
 
-                text += CanProduce()
-                    ? "\n[E] Start Production"
-                    : "\nNot enough materials";
+                    var costs = GetIngredients(recipe);
+
+                    if (costs != null && inventory != null)
+                    {
+                        foreach (var cost in costs)
+                        {
+                            text += cost.Key + ": ";
+                            text += inventory.GetItemCount(cost.Key);
+                            text += "/" + cost.Value + "\n";
+                        }
+                    }
+
+                    text += CanProduce()
+                        ? "\n[E] Start Production"
+                        : "\nNot enough materials";
+                }
             }
-        }
 
-        GUI.Box(new Rect(x, y, width, 190f), text);
+            GUI.Box(new Rect(x, y, width, 190f), text);
+        }
     }
 }

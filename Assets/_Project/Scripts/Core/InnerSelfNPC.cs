@@ -72,6 +72,11 @@ public class InnerSelfNPC : MonoBehaviour
         BuildDialogues();
     }
 
+    void OnEnable()
+    {
+        RefactoryUILayout.RegisterModal(this, () => screen != ScreenState.Closed);
+    }
+
     void Start()
     {
         if (player == null)
@@ -123,6 +128,7 @@ public class InnerSelfNPC : MonoBehaviour
 
     void Update()
     {
+        if (!RefactoryUILayout.CanDraw(this)) return;
         if (playerStats != null && !playerStats.IsDead)
         {
             if (playerStats.Health < playerStats.maxHealth * 0.25f ||
@@ -259,60 +265,63 @@ public class InnerSelfNPC : MonoBehaviour
 
     void OnGUI()
     {
-        if (player == null) return;
-        if (Vector2.Distance(transform.position, player.position) > interactionRange) return;
-        if (playerStats != null && playerStats.IsDead) return;
-
-        if (screen == ScreenState.Closed)
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
         {
-            float promptWidth = Mathf.Min(290f, Screen.width - 20f);
-            GUI.Box(new Rect((Screen.width - promptWidth) * 0.5f,
-                Screen.height - 61f, promptWidth, 47f), "[T] Porozprávať sa s Ozvenou");
-            return;
-        }
+            if (player == null) return;
+            if (Vector2.Distance(transform.position, player.position) > interactionRange) return;
+            if (playerStats != null && playerStats.IsDead) return;
 
-        float width = Mathf.Min(650f, Screen.width - 24f);
-        float height = Mathf.Min(365f, Screen.height - 24f);
-        Rect frame = new Rect((Screen.width - width) * 0.5f,
-            Screen.height - height - 12f, width, height);
-
-        GUI.Box(frame, "");
-        GUILayout.BeginArea(new Rect(frame.x + 14f, frame.y + 12f,
-            frame.width - 28f, frame.height - 24f));
-
-        GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-        GUIStyle line = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-        GUIStyle button = new GUIStyle(GUI.skin.button) { fontSize = 14, wordWrap = true };
-
-        GUILayout.Label("OZVENA", title);
-        GUILayout.Space(4f);
-
-        if (screen == ScreenState.Choices && current != null)
-        {
-            GUILayout.Label(current.echoLine, line, GUILayout.MinHeight(54f));
-            GUILayout.Space(9f);
-            for (int i = 0; i < current.choices.Length; i++)
+            if (screen == ScreenState.Closed)
             {
-                string marker = i == selectedIndex ? "▶ " : "   ";
-                if (GUILayout.Button(marker + "TY: " + current.choices[i].playerLine,
-                    button, GUILayout.Height(51f)))
-                    Choose(i);
+                float promptWidth = Mathf.Min(290f, RefactoryUILayout.Width - 20f);
+                GUI.Box(new Rect((RefactoryUILayout.Width - promptWidth) * 0.5f,
+                    RefactoryUILayout.Height - 180f, promptWidth, 47f), "[T] Porozprávať sa s Ozvenou");
+                return;
             }
-            GUILayout.FlexibleSpace();
-            GUILayout.Label("↑/↓ vybrať · Enter potvrdiť · Esc/T zavrieť", line);
+
+            float width = Mathf.Min(650f, RefactoryUILayout.Width - 24f);
+            float height = Mathf.Min(365f, RefactoryUILayout.Height - 24f);
+            Rect frame = RefactoryUILayout.Centered(width, height);
+
+            GUI.Box(frame, "");
+            GUILayout.BeginArea(new Rect(frame.x + 14f, frame.y + 12f,
+                frame.width - 28f, frame.height - 24f));
+
+            GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+            GUIStyle line = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
+            GUIStyle button = new GUIStyle(GUI.skin.button) { fontSize = 14, wordWrap = true };
+
+            GUILayout.Label("OZVENA", title);
+            GUILayout.Space(4f);
+
+            if (screen == ScreenState.Choices && current != null)
+            {
+                GUILayout.Label(current.echoLine, line, GUILayout.MinHeight(54f));
+                GUILayout.Space(9f);
+                for (int i = 0; i < current.choices.Length; i++)
+                {
+                    string marker = i == selectedIndex ? "▶ " : "   ";
+                    if (GUILayout.Button(marker + "TY: " + current.choices[i].playerLine,
+                        button, GUILayout.Height(51f)))
+                        Choose(i);
+                }
+                GUILayout.FlexibleSpace();
+                GUILayout.Label("↑/↓ vybrať · Enter potvrdiť · Esc/T zavrieť", line);
+            }
+            else if (selected != null)
+            {
+                GUILayout.Label("TY: " + selected.playerLine, line, GUILayout.MinHeight(48f));
+                GUILayout.Space(8f);
+                GUILayout.Label("OZVENA: " + selected.echoReply, line, GUILayout.MinHeight(76f));
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Ďalšia téma  [Enter]", button, GUILayout.Height(42f)))
+                    NextTopic();
+                if (GUILayout.Button("Ukončiť rozhovor  [T / Esc]", button, GUILayout.Height(37f)))
+                    CloseDialogue();
+            }
+            GUILayout.EndArea();
         }
-        else if (selected != null)
-        {
-            GUILayout.Label("TY: " + selected.playerLine, line, GUILayout.MinHeight(48f));
-            GUILayout.Space(8f);
-            GUILayout.Label("OZVENA: " + selected.echoReply, line, GUILayout.MinHeight(76f));
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Ďalšia téma  [Enter]", button, GUILayout.Height(42f)))
-                NextTopic();
-            if (GUILayout.Button("Ukončiť rozhovor  [T / Esc]", button, GUILayout.Height(37f)))
-                CloseDialogue();
-        }
-        GUILayout.EndArea();
     }
 
     void BuildDialogues()

@@ -1,0 +1,53 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+[InitializeOnLoad]
+public static class RuneProbe
+{
+    static int stage; static double next; static RunManager run; static Room room; static DungeonRuneStation station; static bool background;
+    static RuneProbe() { EditorApplication.update+=Tick; }
+    static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    static void Warp(Vector3 position) { run.player.position=position; run.player.GetComponent<Rigidbody2D>().position=position; Physics2D.SyncTransforms(); }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("RuneProbe.request") || Time.timeAsDouble<next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>(); run.StartRun();
+                room=run.dungeon.GeneratedRooms.First(r=>r.GetComponent<DungeonRoomExtras>().kind==DungeonRoomKind.Trap);
+                Warp(room.transform.position); stage=1; next=Time.timeAsDouble+.7; return;
+            }
+            if(stage==1)
+            {
+                station=room.GetComponentInChildren<DungeonRuneStation>(); Check(station!=null,"Generated rune not interactive");
+                Warp(station.transform.position);
+                Check(!station.TryUse(run.playerStats),"Rune unlocked during battle");
+                foreach(var e in room.GetComponentsInChildren<Enemy>()) e.TakeDamage(99999,Vector2.zero);
+                stage=2; next=Time.timeAsDouble+.2; return;
+            }
+            Check(room.IsCleared,"Room not cleared");
+            var pc=run.player.GetComponent<PlayerController>(); float before=pc.projectileDamage;
+            Warp(station.transform.position+Vector3.right*4);
+            Check(!station.TryUse(run.playerStats),"Rune usable from too far");
+            Warp(station.transform.position);
+            Time.timeScale=0; Check(!station.TryUse(run.playerStats),"Rune usable during pause"); Time.timeScale=1;
+            Check(station.TryUse(run.playerStats) && pc.projectileDamage>before,"Damage buff missing");
+            Check(!station.TryUse(run.playerStats),"Rune allowed double use");
+            var green=new GameObject("HealingRuneTest"); green.transform.SetParent(room.transform); green.transform.position=station.transform.position;
+            green.AddComponent<SpriteRenderer>(); var healing=green.AddComponent<DungeonRuneStation>(); healing.Setup(room,true);
+            run.playerStats.Heal(-40); run.playerStats.Eat(-40); float hp=run.playerStats.Health, food=run.playerStats.Hunger;
+            Check(healing.TryUse(run.playerStats),"Healing rune failed");
+            Check(Mathf.Abs(run.playerStats.Health-hp-25)<.01f && Mathf.Abs(run.playerStats.Hunger-food-30)<.01f,"Wrong healing reward");
+            Check(!healing.TryUse(run.playerStats),"Repeated healing allowed");
+            File.WriteAllText("RUNE_PLAYTEST.txt","PASS: generated orange rune is interactive; locked in combat, out of range and paused; damage buff applied once; green station restores 25 HP / 30 hunger once.\n");
+            Finish(); Debug.Log("RUNE STATION TEST PASS");
+        }
+        catch(Exception e) { File.WriteAllText("RUNE_PLAYTEST.txt","FAIL stage="+stage+" "+e); Finish(); Debug.LogException(e); }
+    }
+    static void Finish() { Time.timeScale=1; if(run!=null) run.FinishRun(); Application.runInBackground=background; File.Delete("RuneProbe.request"); }
+}

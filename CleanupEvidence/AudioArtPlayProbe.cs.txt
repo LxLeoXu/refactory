@@ -1,0 +1,134 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class AudioArtPlayProbe
+{
+    static int stage;
+    static double next;
+    static RunManager run;
+    static GJGameMusic music;
+    static AudioSource sourceA;
+    static int sample;
+    static bool background;
+    static Room arena;
+    static FieldInfo current=typeof(GJGameMusic).GetField("current",BindingFlags.Instance|BindingFlags.NonPublic);
+    static AudioArtPlayProbe() { EditorApplication.update+=Tick; }
+    static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    static void Warp(Vector2 p)
+    {
+        run.player.position=p; var rb=run.player.GetComponent<Rigidbody2D>(); rb.position=p; rb.linearVelocity=Vector2.zero;
+        Physics2D.SyncTransforms();
+    }
+    static void Delay(int s,float seconds) { stage=s; next=Time.timeAsDouble+seconds; }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isPaused || EditorApplication.isCompiling || !File.Exists("AudioArtPlayProbe.request") || Time.timeAsDouble<next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>(); music=UnityEngine.Object.FindFirstObjectByType<GJGameMusic>();
+                Check(run!=null && music!=null,"Missing game/music manager");
+                Check(music.baseMusic!=null && music.dungeonMusic!=null && music.bossMusic!=null,"Music clips missing");
+                music.PlayBase(); Delay(1,1.4f); return;
+            }
+            if(stage==1)
+            {
+                sourceA=(AudioSource)current.GetValue(music); Check(sourceA.isPlaying,"Base track not playing");
+                music.PlayDungeon(); Delay(2,0.15f); return;
+            }
+            if(stage==2)
+            {
+                Check(sourceA.isPlaying,"Outgoing track stopped too early"); sample=sourceA.timeSamples;
+                music.PlayBase(); Check(current.GetValue(music)==sourceA && sourceA.timeSamples>=sample,"Fade reversal restarted track");
+                Delay(3,1.3f); return;
+            }
+            if(stage==3)
+            {
+                Check(music.GetComponents<AudioSource>().Count(s=>s.isPlaying)==1,"Faded track still playing");
+                music.EnableAutomaticMusic(); run.StartRun(); Delay(4,0.6f); return;
+            }
+            if(stage==4)
+            {
+                Check(music.ActiveArea==GJGameMusic.MusicArea.Dungeon,"Run did not select dungeon music");
+                var room=run.dungeon.GeneratedRooms.First(r=>r.type==RoomType.Start);
+                int side=Enumerable.Range(0,4).First(room.HasExit);
+                Warp((Vector2)room.transform.position+Vector2.Scale(DungeonLayout.Directions[side],room.Size)*0.5f);
+                Delay(5,0.8f); return;
+            }
+            if(stage==5)
+            {
+                Check(music.ActiveArea==GJGameMusic.MusicArea.Dungeon,"Doorway incorrectly selected base music");
+                arena=run.dungeon.GeneratedRooms.Single(r=>r.type==RoomType.Boss);
+                Warp((Vector2)arena.transform.position+Vector2.right*3); arena.ApplyCameraBounds();
+                Delay(6,1f); return;
+            }
+            if(stage==6)
+            {
+                Check(music.ActiveArea==GJGameMusic.MusicArea.Boss,"Boss music absent");
+                var boss=arena.GetComponentInChildren<GJForgeHeartBoss>(); Check(boss!=null,"Boss missing");
+                foreach(var kind in new[]{BossCombatKind.ForgeHeart,BossCombatKind.IronWarden})
+                {
+                    var bullet=GJForgeHeartBullet.Spawn(arena.transform.position,Vector2.up,0,0,1,arena.transform,kind);
+                    var sr=bullet.GetComponent<SpriteRenderer>();
+                    Check(sr.sprite==BossAttackArt.Shot(kind,0) && sr.sprite.texture.filterMode==FilterMode.Point,"Bullet texture not assigned");
+                    Check(Mathf.Abs(bullet.GetComponent<CircleCollider2D>().bounds.size.x-0.3008f)<0.01f,"Bullet hitbox changed");
+                    UnityEngine.Object.Destroy(bullet.gameObject);
+                }
+                Check(BossAttackArt.Lane.texture.filterMode==FilterMode.Point && BossAttackArt.Ring.texture.filterMode==FilterMode.Point,"Warnings not pixel filtered");
+                ExportPreview();
+                boss.TakeDamage(9999,Vector2.zero); Delay(7,0.8f); return;
+            }
+            if(stage==7)
+            {
+                Check(arena.IsCleared && music.ActiveArea==GJGameMusic.MusicArea.Dungeon,"Victory kept boss music");
+                run.FinishRun(); Delay(8,0.7f); return;
+            }
+            if(stage==8)
+            {
+                Check(music.ActiveArea==GJGameMusic.MusicArea.Base,"Return did not select base music");
+                run.StartRun(); Delay(9,0.6f); return;
+            }
+            if(stage==9)
+            {
+                run.playerStats.TakeDamage(99999,Vector2.zero); Delay(10,0.6f); return;
+            }
+            if(stage==10)
+            {
+                Check(run.playerStats.IsDead && music.ActiveArea==GJGameMusic.MusicArea.Base,"Death music incorrect");
+                Delay(11,2f); return;
+            }
+            Check(!run.IsInDungeon && music.ActiveArea==GJGameMusic.MusicArea.Base,"Respawn music incorrect");
+            Application.runInBackground=background;
+            File.WriteAllText("AUDIO_ART_PLAYTEST.txt","PASS: real AudioSources play; A-B-A fade preserves playback position; outgoing track stops. Base -> dungeon -> doorway -> boss -> victory -> base -> death -> respawn all select correct music. Both animated projectile textures assigned with Point filtering and unchanged 0.3008-unit collision diameter. Warning textures use Point filtering.\n");
+            File.Delete("AudioArtPlayProbe.request"); Debug.Log("REFACTORY AUDIO + ART PLAYTEST PASS");
+        }
+        catch(Exception e)
+        {
+            File.WriteAllText("AUDIO_ART_PLAYTEST.txt","FAIL stage="+stage+" "+e);
+            File.Delete("AudioArtPlayProbe.request"); Application.runInBackground=background; Debug.LogException(e);
+        }
+    }
+    static void ExportPreview()
+    {
+        Sprite[] sprites={BossAttackArt.Shot(BossCombatKind.ForgeHeart,0),BossAttackArt.Shot(BossCombatKind.ForgeHeart,1),BossAttackArt.Shot(BossCombatKind.IronWarden,0),BossAttackArt.Shot(BossCombatKind.IronWarden,1),BossAttackArt.Lane,BossAttackArt.Ring};
+        var canvas=new Texture2D(576,96,TextureFormat.RGBA32,false);
+        for(int i=0;i<sprites.Length;i++)
+        {
+            var tex=sprites[i].texture;
+            for(int y=0;y<96;y++) for(int x=0;x<96;x++)
+            {
+                var c=tex.GetPixel(x*tex.width/96,y*tex.height/96);
+                canvas.SetPixel(i*96+x,y,Color.Lerp(new Color(0.045f,0.065f,0.09f),c,c.a));
+            }
+        }
+        canvas.Apply(); File.WriteAllBytes("C:/Users/homol/Documents/Codex/2026-11-09/mam/outputs/boss-attack-textures.png",canvas.EncodeToPNG());
+        UnityEngine.Object.Destroy(canvas);
+    }
+}

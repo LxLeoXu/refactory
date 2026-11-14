@@ -1,0 +1,1 @@
+PASS: research rejects missing resources, charges exact recipe once, persists blueprint without adding inventory weapon; prototype issued only during expedition, duplicates rejected, original weapon restored, death/return clear loan while research survives. Test restores original research preference.

@@ -1,0 +1,7 @@
+PASS
+Base startup waits for StartRun.
+StartRun teleports player and generates 10 rooms.
+Trap: safe + warning + active phases observed, warning causes no damage, active phase damages player.
+Trap reward spawned once; doors remain open.
+Maze entry works; reward is on a reachable cell, chest is non-blocking; 2+ loot drops stay inside reward cell.
+Battle room spawns surviving valid enemy references without null-instantiation errors.

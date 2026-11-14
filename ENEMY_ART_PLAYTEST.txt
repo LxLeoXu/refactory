@@ -1,0 +1,1 @@
+PASS: both textures assigned; Point filter; unchanged collision diameters; both projectiles stop on solid wall; room deletion removes ordinary projectile.

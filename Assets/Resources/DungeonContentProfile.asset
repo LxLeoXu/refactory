@@ -17,7 +17,7 @@ MonoBehaviour:
   trapWeight: 0.18
   mazeWeight: 0.14
   minimumMazeSize: {x: 26, y: 20}
-  mazeCellSize: 2.2
+  mazeCellSize: 1
   trapSafeTime: 1.5
   trapWarningTime: 0.9
   trapActiveTime: 1.1

@@ -1,0 +1,1 @@
+PASS: real AudioSources play; A-B-A fade preserves playback position; outgoing track stops. Base -> dungeon -> doorway -> boss -> victory -> base -> death -> respawn all select correct music. Both animated projectile textures assigned with Point filtering and unchanged 0.3008-unit collision diameter. Warning textures use Point filtering.

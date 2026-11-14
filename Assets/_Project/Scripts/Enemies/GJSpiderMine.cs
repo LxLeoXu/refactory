@@ -3,8 +3,6 @@ using UnityEngine;
 // Varovny mechanicky nastrahovy kruh. Nevyzaduje collider ani fyzikalne efekty.
 public class GJSpiderMine : MonoBehaviour
 {
-    static Sprite squareSprite;
-
     float damage;
     float triggerRadius;
     float blastRadius;
@@ -26,17 +24,10 @@ public class GJSpiderMine : MonoBehaviour
         go.transform.position = position;
         go.transform.localScale = Vector3.one * 0.60f;
 
-        if (squareSprite == null)
-        {
-            Texture2D tex = Texture2D.whiteTexture;
-            squareSprite = Sprite.Create(tex,
-                new Rect(0, 0, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f), tex.width);
-        }
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = squareSprite;
+        sr.sprite = EnemyProjectileArt.Mine(0);
         sr.sortingOrder = 4;
-        sr.color = new Color(1f, 0.6f, 0.1f);
+        sr.color = Color.white;
 
         GJSpiderMine mine = go.AddComponent<GJSpiderMine>();
         mine.sprite = sr;
@@ -65,7 +56,7 @@ public class GJSpiderMine : MonoBehaviour
         }
         if (Time.time < armedAt)
         {
-            if (sprite != null) sprite.color = Color.gray;
+            if (sprite != null) sprite.sprite = EnemyProjectileArt.Mine(0);
             return;
         }
         if (player == null || (playerStats != null && playerStats.IsDead)) return;
@@ -73,14 +64,13 @@ public class GJSpiderMine : MonoBehaviour
         float distance = Vector2.Distance(transform.position, player.position);
         if (!triggered)
         {
-            if (sprite != null) sprite.color = new Color(1f, 0.6f, 0.1f);
+            if (sprite != null) sprite.sprite = EnemyProjectileArt.Mine(1);
             if (distance > triggerRadius) return;
             triggered = true;
             explodeAt = Time.time + warningDuration;
         }
         if (sprite != null)
-            sprite.color = (Mathf.FloorToInt(Time.time * 12f) % 2 == 0)
-                ? Color.red : Color.white;
+            sprite.sprite = EnemyProjectileArt.Mine(2 + (Mathf.FloorToInt(Time.time * 12f) & 1));
 
         if (Time.time < explodeAt) return;
 

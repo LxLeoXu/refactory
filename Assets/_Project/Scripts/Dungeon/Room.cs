@@ -25,6 +25,7 @@ public class Room : MonoBehaviour
     bool entered;
     public bool HasEntered => entered;
     public Vector2 Size => size;
+    public bool HasExit(int direction) => connected != null && direction >= 0 && direction < connected.Length && connected[direction];
     bool locked;
 
     static Sprite whiteSprite;

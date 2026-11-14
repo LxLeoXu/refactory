@@ -1,0 +1,61 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+[InitializeOnLoad]
+public static class FactoryPrototypeProbe
+{
+    static int stage, oldValue; static bool existed, background; static double next;
+    static RunManager run; static FactoryWeapons weapons; static GameObject fixture;
+    static string key="FactoryPrototype.v1.factory_scrap_shotgun";
+    static FactoryWeapons.WeaponType original;
+    static FactoryPrototypeProbe() { EditorApplication.update+=Tick; }
+    static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("FactoryPrototypeProbe.request") || Time.timeAsDouble<next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                existed=PlayerPrefs.HasKey(key);oldValue=PlayerPrefs.GetInt(key);PlayerPrefs.DeleteKey(key);
+                Check(UnityEngine.Object.FindFirstObjectByType<FactoryWeaponForge>()!=null,"Assembler forge missing in active scene");
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>();weapons=run.player.GetComponent<FactoryWeapons>(); Check(weapons!=null,"Player has no factory weapons");original=weapons.equipped;
+                fixture=new GameObject("FactoryResearchTest");var inv=fixture.AddComponent<Inventory>();var crafting=fixture.AddComponent<CraftingSystem>();crafting.inventory=inv;
+                var recipe=crafting.recipes.First(r=>r.resultItemId=="factory_scrap_shotgun");
+                Check(!crafting.ResearchPrototype(recipe),"Research accepted without materials");
+                foreach(var cost in recipe.ingredients) inv.AddItem(cost.itemId,cost.amount*2);
+                Check(crafting.ResearchPrototype(recipe),"Research failed");
+                foreach(var cost in recipe.ingredients) Check(inv.GetItemCount(cost.itemId)==cost.amount,"Incorrect research cost");
+                Check(inv.GetItemCount(recipe.resultItemId)==0 && FactoryPrototypeResearch.IsUnlocked(FactoryWeapons.WeaponType.ScrapShotgun),"Research incorrectly issued permanent gun");
+                Check(!crafting.ResearchPrototype(recipe),"Duplicate research charged materials");
+                Check(!weapons.IssuePrototype(FactoryWeapons.WeaponType.ScrapShotgun),"Loan allowed at base");
+                run.StartRun(); stage=1; next=Time.timeAsDouble+.3; return;
+            }
+            if(stage==1)
+            {
+                Check(weapons.IssuePrototype(FactoryWeapons.WeaponType.ScrapShotgun),"Loan denied in dungeon");
+                Check(weapons.equipped==FactoryWeapons.WeaponType.ScrapShotgun && weapons.HasPrototype,"Prototype not equipped");
+                Check(!weapons.IssuePrototype(FactoryWeapons.WeaponType.ScrapShotgun),"Duplicate loan allowed");
+                weapons.EndPrototype(); Check(!weapons.HasPrototype && weapons.equipped==original,"Original weapon not restored");
+                Check(weapons.IssuePrototype(FactoryWeapons.WeaponType.ScrapShotgun),"Second loan failed");
+                run.playerStats.TakeDamage(99999,Vector2.zero);
+                Check(run.playerStats.IsDead && !weapons.HasPrototype,"Death did not release prototype");
+                stage=2; next=Time.timeAsDouble+2; return;
+            }
+            Check(!run.IsInDungeon && !weapons.HasPrototype,"Returned to base with prototype");
+            Check(FactoryPrototypeResearch.IsUnlocked(FactoryWeapons.WeaponType.ScrapShotgun),"Death erased research");
+            File.WriteAllText("FACTORY_PROTOTYPE_PLAYTEST.txt","PASS: research rejects missing resources, charges exact recipe once, persists blueprint without adding inventory weapon; prototype issued only during expedition, duplicates rejected, original weapon restored, death/return clear loan while research survives. Test restores original research preference.\n");
+            Finish(); Debug.Log("FACTORY PROTOTYPE TEST PASS");
+        }
+        catch(Exception e) { File.WriteAllText("FACTORY_PROTOTYPE_PLAYTEST.txt","FAIL stage="+stage+" "+e); Finish(); Debug.LogException(e); }
+    }
+    static void Finish()
+    {
+        if(existed) PlayerPrefs.SetInt(key,oldValue);else PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
+        if(fixture!=null) UnityEngine.Object.Destroy(fixture);
+        Application.runInBackground=background;File.Delete("FactoryPrototypeProbe.request");
+    }
+}

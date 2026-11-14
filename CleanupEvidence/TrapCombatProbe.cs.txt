@@ -1,0 +1,64 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+[InitializeOnLoad]
+public static class TrapCombatProbe
+{
+    static int stage; static double next; static RunManager run; static Room room; static bool background;
+    static TrapCombatProbe() { EditorApplication.update+=Tick; }
+    static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("TrapCombatProbe.request") || Time.timeAsDouble<next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>(); run.StartRun();
+                room=run.dungeon.GeneratedRooms.First(r=>r.GetComponent<DungeonRoomExtras>().kind==DungeonRoomKind.Trap);
+                run.player.position=room.transform.position; run.player.GetComponent<Rigidbody2D>().position=room.transform.position; Physics2D.SyncTransforms();
+                stage=1; next=Time.timeAsDouble+.25; return;
+            }
+            if(stage==1)
+            {
+                var enemies=room.GetComponentsInChildren<Enemy>();
+                Check(enemies.Length>=2 && enemies.Length<=4,"Trap room enemy count: "+enemies.Length);
+                Check(room.HasEntered && !room.IsCleared,"Trap room cleared before combat");
+                var trap=room.GetComponentInChildren<DungeonSpikeTrap>(); Check(trap!=null,"Trap missing");
+                var health=typeof(Enemy).GetField("health",BindingFlags.Instance|BindingFlags.NonPublic);
+                var hit=typeof(DungeonSpikeTrap).GetMethod("TryDamage",BindingFlags.Instance|BindingFlags.NonPublic);
+                bool timed=trap.timed; trap.timed=false;
+                foreach(var e in enemies)
+                {
+                    float before=(float)health.GetValue(e);
+                    hit.Invoke(trap,new object[]{e.GetComponentInChildren<Collider2D>()});
+                    Check((float)health.GetValue(e)==before,"Trap damaged enemy");
+                }
+                trap.timed=timed;
+                foreach(var path in new[]{"Assets/Resources/GameJamBoss/Prefabs/Boss_ForgeHeart.prefab","Assets/_Project/Prefabs/Enemy_Boss.prefab"})
+                {
+                    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    var go=UnityEngine.Object.Instantiate(prefab,new Vector3(9000,9000,0),Quaternion.identity);
+                    var boss=go.GetComponent<GJForgeHeartBoss>();
+                    Check(boss.maxHealth>=(boss.combatKind==BossCombatKind.ForgeHeart ? 275f : 225f),"Boss health unchanged");
+                    Check(boss.bulletSpeed>=6.5f,"Boss speed unchanged");
+                    boss.TakeDamage(boss.maxHealth*.41f,Vector2.zero); Check(boss.IsPhaseTwo,"Phase two did not begin at 60 percent");
+                    UnityEngine.Object.Destroy(go);
+                }
+                foreach(var e in enemies) e.TakeDamage(99999,Vector2.zero);
+                stage=2; next=Time.timeAsDouble+.2; return;
+            }
+            Check(room.IsCleared,"Trap room does not clear after enemies die");
+            for(int i=0;i<4;i++) if(room.HasExit(i))
+                Check(!room.transform.Find(new[]{"Door_N","Door_S","Door_E","Door_W"}[i]).gameObject.activeSelf,"Door remains locked");
+            File.WriteAllText("TRAP_COMBAT_PLAYTEST.txt","PASS: generated trap room spawns 2-4 enemies, enemies ignore spike damage, killing enemies clears room and unlocks doors; both boss prefabs have increased health/speed and phase two starts at 60 percent.\n");
+            Finish(); Debug.Log("TRAP COMBAT TEST PASS");
+        }
+        catch(Exception e) { File.WriteAllText("TRAP_COMBAT_PLAYTEST.txt","FAIL stage="+stage+" "+e); Finish(); Debug.LogException(e); }
+    }
+    static void Finish() { if(run!=null) run.FinishRun(); Application.runInBackground=background; File.Delete("TrapCombatProbe.request"); }
+}

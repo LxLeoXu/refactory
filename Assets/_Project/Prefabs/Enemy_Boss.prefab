@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   behavior: 4
-  maxHealth: 180
+  maxHealth: 225
   projectileDamage: 8
   moveSpeed: 2.8
   contactDamage: 8
@@ -148,7 +148,7 @@ MonoBehaviour:
   shootRange: 9
   shootCooldown: 1.9
   bulletSpeed: 7
-  bulletDamage: 7
+  bulletDamage: 8
   bulletLifetime: 3
 --- !u!58 &8536803040883861053
 CircleCollider2D:

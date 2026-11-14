@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Odd-sized passage grid. DFS connects every cell; four portals are carved
-// back to the connected interior. All solid geometry uses this same grid.
+// back to the connected interior. Only actual room exits are opened.
 public sealed class DungeonMazeLayout
 {
     public readonly int width, height;
     public readonly bool[,] open;
     public readonly Vector2Int[] portals;
     public Vector2Int reward;
-    public DungeonMazeLayout(int width, int height, int seed)
+    public DungeonMazeLayout(int width, int height, int seed, bool[] exits = null, float loopChance = 0.12f)
     {
-        this.width = Mathf.Clamp(width|1,5,21); this.height = Mathf.Clamp(height|1,5,21);
+        this.width = Mathf.Clamp(width|1,5,41); this.height = Mathf.Clamp(height|1,5,41);
         width=this.width; height=this.height;
         open = new bool[width,height];
         var rng = new System.Random(seed); var stack = new Stack<Vector2Int>();
@@ -28,19 +28,37 @@ public sealed class DungeonMazeLayout
             var next=choices[rng.Next(choices.Count)]; var middle=(c+next)/2;
             open[middle.x,middle.y]=true; open[next.x,next.y]=true; stack.Push(next);
         }
-        portals=new[]{new Vector2Int(width/2,height-1),new Vector2Int(width/2,0),new Vector2Int(width-1,height/2),new Vector2Int(0,height/2)};
-        foreach(var portal in portals)
+        // Open a few alternate routes, but never remove a corner or an outer wall.
+        // The remaining dead ends still make exploration worthwhile.
+        loopChance = Mathf.Clamp(loopChance, 0f, 0.35f);
+        for (int x = 1; x < width - 1; x++)
+            for (int y = 1; y < height - 1; y++)
+            {
+                if (open[x,y]) continue;
+                bool horizontal = open[x-1,y] && open[x+1,y] && !open[x,y-1] && !open[x,y+1];
+                bool vertical = open[x,y-1] && open[x,y+1] && !open[x-1,y] && !open[x+1,y];
+                if ((horizontal || vertical) && rng.NextDouble() < loopChance) open[x,y] = true;
+            }
+        var candidates = new[]{new Vector2Int(width/2,height-1),new Vector2Int(width/2,0),new Vector2Int(width-1,height/2),new Vector2Int(0,height/2)};
+        var entrances = new List<Vector2Int>();
+        for (int i = 0; i < candidates.Length; i++)
         {
-            var target=new Vector2Int(Mathf.Clamp(portal.x|1,1,width-2),Mathf.Clamp(portal.y|1,1,height-2));
-            var c=portal; open[c.x,c.y]=true;
+            if (exits != null && (i >= exits.Length || !exits[i])) continue;
+            var portal = candidates[i]; entrances.Add(portal);
+            var target = new Vector2Int(Mathf.Clamp(portal.x|1,1,width-2),Mathf.Clamp(portal.y|1,1,height-2));
+            var c = portal; open[c.x,c.y] = true;
+            // Turn inside the maze, not on its rim: exactly one opening per exit.
+            c -= DungeonLayout.Directions[i]; open[c.x,c.y] = true;
             while(c.x!=target.x) { c.x+=System.Math.Sign(target.x-c.x); open[c.x,c.y]=true; }
             while(c.y!=target.y) { c.y+=System.Math.Sign(target.y-c.y); open[c.x,c.y]=true; }
         }
+        portals = entrances.ToArray();
         // Reward is deep in the maze, preferring dead ends so a solid chest
         // cannot obstruct a through-route between doors.
         var distances=new int[width,height]; var queue=new Queue<Vector2Int>();
         for(int x=0;x<width;x++) for(int y=0;y<height;y++) distances[x,y]=-1;
         foreach(var portal in portals) { distances[portal.x,portal.y]=0; queue.Enqueue(portal); }
+        if (portals.Length == 0) { distances[start.x,start.y]=0; queue.Enqueue(start); }
         while(queue.Count>0)
         {
             var c=queue.Dequeue();

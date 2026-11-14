@@ -85,6 +85,21 @@ public class CraftingSystem : MonoBehaviour
         return true;
     }
 
+    public bool ResearchPrototype(CraftingRecipe recipe)
+    {
+        if (recipe == null || !FactoryPrototypeResearch.TryType(recipe.resultItemId, out var type)
+            || FactoryPrototypeResearch.IsUnlocked(type) || !CanCraft(recipe)) return false;
+        var required = new Dictionary<string, int>();
+        foreach (var ingredient in recipe.ingredients)
+        {
+            if (!required.ContainsKey(ingredient.itemId)) required[ingredient.itemId] = 0;
+            required[ingredient.itemId] += ingredient.amount;
+        }
+        foreach (var cost in required) inventory.RemoveItem(cost.Key, cost.Value);
+        FactoryPrototypeResearch.Unlock(type);
+        return true;
+    }
+
     public bool Craft(CraftingRecipe recipe)
     {
         if (!CanCraft(recipe)) return false;

@@ -1,0 +1,131 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class BossPlayProbe
+{
+    static int stage, round;
+    static double next, deadline;
+    static RunManager run;
+    static Room arena;
+    static GJForgeHeartBoss boss;
+    static GameObject originalPrefab;
+    static bool background, warning, recovery, charge, ring, shock, lockedChecked;
+    static bool controllerEnabled;
+    static float before;
+    static Vector2 locked;
+    static string lastState;
+    static FieldInfo stateField=typeof(GJForgeHeartBoss).GetField("state",BindingFlags.Instance|BindingFlags.NonPublic);
+    static FieldInfo aimField=typeof(GJForgeHeartBoss).GetField("lockedAim",BindingFlags.Instance|BindingFlags.NonPublic);
+    static FieldInfo attackField=typeof(GJForgeHeartBoss).GetField("attack",BindingFlags.Instance|BindingFlags.NonPublic);
+    static BossPlayProbe() { EditorApplication.update+=Tick; }
+    static void Check(bool ok,string why) { if(!ok) throw new Exception(why); }
+    static void Warp(Vector2 p)
+    {
+        run.player.position=p;
+        var rb=run.player.GetComponent<Rigidbody2D>(); rb.position=p; rb.linearVelocity=Vector2.zero;
+        Physics2D.SyncTransforms();
+    }
+    static void Shot(bool factory)
+    {
+        var go=new GameObject("Boss_TestProjectile"); go.tag="Projectile"; go.transform.position=boss.transform.position;
+        var rb=go.AddComponent<Rigidbody2D>(); rb.gravityScale=0;
+        var col=go.AddComponent<CircleCollider2D>(); col.isTrigger=true; col.radius=0.08f;
+        if(factory) go.AddComponent<FactoryWeaponHit>().Init(17,run.player);
+        else go.AddComponent<Projectile>().Init(Vector2.right,0,run.player.GetComponent<Collider2D>(),13);
+        UnityEngine.Object.Destroy(go,1f); Physics2D.SyncTransforms();
+    }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isPaused || EditorApplication.isCompiling || !File.Exists("BossPlayProbe.request")) return;
+        if(Time.timeAsDouble<next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>(); Check(run!=null,"RunManager absent");
+                originalPrefab=run.dungeon.bossPrefab;
+                controllerEnabled=run.player.GetComponent<PlayerController>().enabled;
+                run.player.GetComponent<PlayerController>().enabled=false;
+                next=Time.timeAsDouble+1; stage=1; return;
+            }
+            run.playerStats.Heal(100);
+            if(stage==1)
+            {
+                run.dungeon.bossPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(round==0 ? "Assets/_Project/Prefabs/Enemy_Boss.prefab" : "Assets/Resources/GameJamBoss/Prefabs/Boss_ForgeHeart.prefab");
+                Check(run.dungeon.bossPrefab!=null,"Missing boss prefab");
+                run.StartRun(); arena=run.dungeon.GeneratedRooms.Single(r=>r.type==RoomType.Boss);
+                Warp((Vector2)arena.transform.position+Vector2.right*3);
+                arena.ApplyCameraBounds(); next=Time.timeAsDouble+0.6; stage=2; return;
+            }
+            if(stage==2)
+            {
+                boss=arena.GetComponentInChildren<GJForgeHeartBoss>();
+                Check(boss!=null && !arena.IsCleared,"Boss missing or room cleared prematurely");
+                Check(boss.combatKind==(round==0 ? BossCombatKind.IronWarden : BossCombatKind.ForgeHeart),"Wrong boss style");
+                before=boss.HealthFraction*boss.maxHealth; Shot(true);
+                next=Time.timeAsDouble+0.3; stage=3; return;
+            }
+            if(stage==3)
+            {
+                Check(Mathf.Abs(before-boss.HealthFraction*boss.maxHealth-17)<0.05f,"Factory projectile not exactly one hit");
+                before=boss.HealthFraction*boss.maxHealth; Shot(false);
+                next=Time.timeAsDouble+0.3; stage=4; return;
+            }
+            if(stage==4)
+            {
+                Check(Mathf.Abs(before-boss.HealthFraction*boss.maxHealth-13)<0.05f,"Starter projectile not exactly one hit");
+                boss.TakeDamage(boss.maxHealth*0.55f,Vector2.zero); Check(boss.IsPhaseTwo,"No phase transition");
+                warning=recovery=charge=ring=shock=lockedChecked=false; lastState="";
+                deadline=Time.timeAsDouble+28; stage=5; return;
+            }
+            if(stage==5)
+            {
+                string state=stateField.GetValue(boss).ToString();
+                string attack=attackField.GetValue(boss).ToString();
+                if(state=="Warning")
+                {
+                    warning=true;
+                    if(lastState!="Warning")
+                    {
+                        locked=(Vector2)aimField.GetValue(boss);
+                        Warp((Vector2)arena.transform.position+Vector2.left*3);
+                    }
+                    else { Check((Vector2)aimField.GetValue(boss)==locked,"Aim followed player after warning"); lockedChecked=true; }
+                    if(attack=="Ring") ring=true;
+                    if(attack=="Shockwave") shock=true;
+                }
+                if(state=="Recovery") recovery=true;
+                if(state=="Charge") charge=true;
+                lastState=state;
+                if(Time.timeAsDouble<deadline && !(warning && recovery && ring && lockedChecked && (round==0 ? charge : shock))) return;
+                Check(warning && recovery && ring && lockedChecked && (round==0 ? charge : shock),"Missing encounter states");
+                boss.TakeDamage(9999,Vector2.zero); next=Time.timeAsDouble+0.5; stage=6; return;
+            }
+            if(stage==6)
+            {
+                Check(boss==null && arena.IsCleared,"Boss death did not clear arena");
+                Check(arena.GetComponentsInChildren<GJForgeHeartBullet>().Length==0,"Boss bullets persisted after victory");
+                for(int i=0;i<4;i++) if(arena.HasExit(i)) Check(!arena.transform.Find(new[]{"Door_N","Door_S","Door_E","Door_W"}[i]).gameObject.activeSelf,"Door remained locked");
+                run.FinishRun();
+                if(++round<2) { next=Time.timeAsDouble+0.6; stage=1; return; }
+                run.dungeon.bossPrefab=originalPrefab;
+                run.player.GetComponent<PlayerController>().enabled=controllerEnabled;
+                Application.runInBackground=background;
+                File.WriteAllText("BOSS_PLAYTEST.txt","PASS: both actual boss prefabs. Factory projectile = 17 HP once; starter = 13 HP once. Phase 2, locked warning aim, recovery, ring, Iron Warden charge and Forge Heart shockwave observed. Death clears room, opens connected doors, removes boss bullets. Returned to base.\n");
+                File.Delete("BossPlayProbe.request"); Debug.Log("REFACTORY BOSS PLAYTEST PASS");
+            }
+        }
+        catch(Exception e)
+        {
+            File.WriteAllText("BOSS_PLAYTEST.txt","FAIL stage="+stage+" round="+round+" "+e);
+            File.Delete("BossPlayProbe.request"); Application.runInBackground=background;
+            Debug.LogException(e);
+        }
+    }
+}

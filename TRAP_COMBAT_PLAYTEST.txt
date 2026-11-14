@@ -1,0 +1,1 @@
+PASS: generated trap room spawns 2-4 enemies, enemies ignore spike damage, killing enemies clears room and unlocks doors; both boss prefabs have increased health/speed and phase two starts at 60 percent.

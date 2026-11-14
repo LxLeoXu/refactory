@@ -1,0 +1,61 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+[InitializeOnLoad]
+public static class EnemyArtProbe
+{
+    static int stage;
+    static double next;
+    static GameObject room;
+    static EnemyBullet ember;
+    static GJCrystalWispBolt crystal;
+    static bool background;
+    static EnemyArtProbe() { EditorApplication.update += Tick; }
+    static void Check(bool ok,string message) { if(!ok) throw new Exception(message); }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("EnemyArtProbe.request") || Time.timeAsDouble < next) return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground; Application.runInBackground=true;
+                room=new GameObject("ProjectileTestRoom");
+                EnemyBullet.Fire(new Vector2(9000,9000),Vector2.right,5,0,3,room.transform);
+                GJCrystalWispBolt.Spawn(new Vector2(9000,9002),Vector2.right,5,0,3,room.transform);
+                ember=room.GetComponentInChildren<EnemyBullet>(); crystal=room.GetComponentInChildren<GJCrystalWispBolt>();
+                Physics2D.SyncTransforms();
+                Check(ember!=null && crystal!=null,"Spawn/parent failure");
+                Check(ember.GetComponent<SpriteRenderer>().sprite==EnemyProjectileArt.Ember,"Ember art absent");
+                Check(crystal.GetComponent<SpriteRenderer>().sprite==EnemyProjectileArt.Crystal,"Crystal art absent");
+                Check(Mathf.Abs(ember.GetComponent<Collider2D>().bounds.size.x-.336f)<.001f,"Ember hitbox changed");
+                Check(Mathf.Abs(crystal.GetComponent<Collider2D>().bounds.size.x-.2576f)<.001f,"Crystal hitbox changed");
+                Check(EnemyProjectileArt.Ember.texture.filterMode==FilterMode.Point && EnemyProjectileArt.Crystal.texture.filterMode==FilterMode.Point,"Blurred art");
+                var wall=new GameObject("TestWall"); wall.transform.SetParent(room.transform); wall.transform.position=new Vector2(9001,9001);
+                wall.AddComponent<BoxCollider2D>().size=new Vector2(.2f,4);
+                var preview=new Texture2D(192,96,TextureFormat.RGBA32,false);
+                for(int y=0;y<96;y++) for(int x=0;x<192;x++)
+                {
+                    var tex=x<96 ? EnemyProjectileArt.Ember.texture : EnemyProjectileArt.Crystal.texture;
+                    var c=tex.GetPixel((x%96)/6,y/6);
+                    preview.SetPixel(x,y,Color.Lerp(new Color(.04f,.06f,.09f),c,c.a));
+                }
+                preview.Apply(); File.WriteAllBytes("C:/Users/homol/Documents/Codex/2026-11-09/mam/outputs/enemy-projectiles.png",preview.EncodeToPNG()); UnityEngine.Object.Destroy(preview);
+                stage=1; next=Time.timeAsDouble+0.6; return;
+            }
+            if(stage==1)
+            {
+                Check(ember==null && crystal==null,"Projectiles passed through solid wall");
+                EnemyBullet.Fire(new Vector2(9000,9010),Vector2.right,1,0,3,room.transform);
+                ember=room.GetComponentInChildren<EnemyBullet>();
+                UnityEngine.Object.Destroy(room); stage=2; next=Time.timeAsDouble+.2; return;
+            }
+            Check(ember==null,"Projectile survived room deletion");
+            File.WriteAllText("ENEMY_ART_PLAYTEST.txt","PASS: both textures assigned; Point filter; unchanged collision diameters; both projectiles stop on solid wall; room deletion removes ordinary projectile.\n");
+            Finish(); Debug.Log("ENEMY PROJECTILE TEST PASS");
+        }
+        catch(Exception e) { File.WriteAllText("ENEMY_ART_PLAYTEST.txt","FAIL stage="+stage+" "+e); Finish(); Debug.LogException(e); }
+    }
+    static void Finish() { if(room!=null) UnityEngine.Object.Destroy(room); Application.runInBackground=background; File.Delete("EnemyArtProbe.request"); }
+}

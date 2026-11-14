@@ -4,7 +4,6 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
 public class GJCrystalWispBolt : MonoBehaviour
 {
-    static Sprite squareSprite;
     Rigidbody2D body;
     Vector2 velocity;
     float damage;
@@ -20,16 +19,9 @@ public class GJCrystalWispBolt : MonoBehaviour
         go.transform.position = position;
         go.transform.localScale = Vector3.one * 0.28f;
 
-        if (squareSprite == null)
-        {
-            Texture2D tex = Texture2D.whiteTexture;
-            squareSprite = Sprite.Create(tex,
-                new Rect(0f, 0f, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f), tex.width);
-        }
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = squareSprite;
-        sr.color = new Color(0.48f, 0.95f, 1f);
+        sr.sprite = EnemyProjectileArt.Crystal;
+        sr.color = Color.white;
         sr.sortingOrder = 7;
 
         Rigidbody2D rb = go.AddComponent<Rigidbody2D>();

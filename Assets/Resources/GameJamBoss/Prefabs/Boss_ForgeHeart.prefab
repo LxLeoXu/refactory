@@ -169,7 +169,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7951a1e0efe4ac44b413bb73f812d11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GJForgeHeartBoss
-  maxHealth: 220
+  maxHealth: 275
   defaultProjectileDamage: 10
   moveSpeed: 1.5
   preferredDistance: 4
@@ -177,8 +177,8 @@ MonoBehaviour:
   contactCooldown: 1.1
   attackCooldown: 3
   warningTime: 0.85
-  bulletSpeed: 5.7
-  bulletDamage: 8
+  bulletSpeed: 6.5
+  bulletDamage: 9
   shockwaveRadius: 3.2
   shockwaveDamage: 13
   engageRange: 14

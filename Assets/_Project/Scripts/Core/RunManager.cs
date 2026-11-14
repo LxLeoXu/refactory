@@ -21,6 +21,7 @@ public class RunManager : MonoBehaviour
     public float deathReturnDelay = 1.5f;
 
     bool inDungeon;
+    public bool IsInDungeon => inDungeon;
     float returnTime = -1f;
     Room bossRoom;
     Dictionary<string, int> startItems = new Dictionary<string, int>();
@@ -135,6 +136,7 @@ public class RunManager : MonoBehaviour
     void EnterBase(bool died)
     {
         if (died) KeepHalfOfRunLoot();
+        player.GetComponent<FactoryWeapons>()?.EndPrototype();
         inDungeon = false;
         returnTime = -1f;
         bossRoom = null;
@@ -155,22 +157,26 @@ public class RunManager : MonoBehaviour
 
     void OnGUI()
     {
-        if (!enabled) return;
-        const float w = 235f;
-        float x = (Screen.width - w) * 0.5f;
-        if (!inDungeon)
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
         {
-            if (GUI.Button(new Rect(x, Screen.height - 75f, w, 45f), "VYPRAVA DO DUNGEONU"))
-                StartRun();
-        }
-        else if (bossRoom != null && bossRoom.IsCleared && !playerStats.IsDead)
-        {
-            if (GUI.Button(new Rect(x, Screen.height - 75f, w, 45f), "NAVRAT DO BASE (100% LOOT)"))
-                FinishRun();
-        }
-        else if (playerStats.IsDead)
-        {
-            GUI.Box(new Rect(x, Screen.height - 75f, w, 45f), "Zomrel si! Navrat do BASE...");
+            if (!enabled) return;
+            const float w = 235f;
+            float x = (RefactoryUILayout.Width - w) * 0.5f;
+            if (!inDungeon)
+            {
+                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "VYPRAVA DO DUNGEONU"))
+                    StartRun();
+            }
+            else if (bossRoom != null && bossRoom.IsCleared && !playerStats.IsDead)
+            {
+                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "NAVRAT DO BASE (100% LOOT)"))
+                    FinishRun();
+            }
+            else if (playerStats.IsDead)
+            {
+                GUI.Box(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "Zomrel si! Navrat do BASE...");
+            }
         }
     }
 }

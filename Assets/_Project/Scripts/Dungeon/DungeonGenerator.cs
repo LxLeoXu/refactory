@@ -154,10 +154,10 @@ public class DungeonGenerator : MonoBehaviour
                 heights.Add(c.y, PickDimension(smallRoomSize.y, roomSize.y, largeRoomSize.y));
         }
 
-        // A maze needs passages wider than the player's 1.12 x 1.44 collider.
+        // One-unit passages accommodate the player's 0.65-unit collision footprint.
         // Expand the complete row/column so shared door centres still line up.
         Vector2 mazeMinimum=contentProfile!=null ? contentProfile.minimumMazeSize : new Vector2(26f,20f);
-        float pitch=Mathf.Clamp(contentProfile!=null ? contentProfile.mazeCellSize : 2.2f,2f,3f);
+        float pitch=Mathf.Clamp(contentProfile!=null ? contentProfile.mazeCellSize : 1f,1f,3f);
         foreach(var pair in special)
             if(pair.Value==DungeonRoomKind.Maze)
             {
@@ -192,9 +192,10 @@ public class DungeonGenerator : MonoBehaviour
             go.transform.localPosition = positions[c];
 
             bool peaceful = kind == DungeonRoomKind.Treasure || kind == DungeonRoomKind.Rest
-                || kind == DungeonRoomKind.Supply || kind == DungeonRoomKind.Trap || kind == DungeonRoomKind.Maze;
+                || kind == DungeonRoomKind.Supply || kind == DungeonRoomKind.Maze;
             GameObject[] enemies = peaceful ? new GameObject[0] : enemyPrefabs;
             Vector2Int amount = peaceful ? Vector2Int.zero : enemiesPerRoom;
+            if (kind == DungeonRoomKind.Trap) amount = new Vector2Int(2, 3);
             if (kind == DungeonRoomKind.Elite) amount += new Vector2Int(2, 2);
             if (kind == DungeonRoomKind.Ambush) amount += new Vector2Int(3, 3);
             if (kind == DungeonRoomKind.Ruins) amount += new Vector2Int(1, 1);
@@ -207,6 +208,7 @@ public class DungeonGenerator : MonoBehaviour
                 int extra = (CurrentDungeonLevel - 1) * Mathf.Max(0, extraEnemiesPerRun)
                     + depth[c] / Mathf.Max(1, depthStepsForExtraEnemy);
                 int cap = Mathf.Max(1, maxEnemiesPerRoom);
+                if (kind == DungeonRoomKind.Trap) cap = Mathf.Min(cap, 4);
                 int low = Mathf.Clamp(Mathf.Min(amount.x, amount.y) + extra, 1, cap);
                 int high = Mathf.Clamp(Mathf.Max(amount.x, amount.y) + extra, low, cap);
                 amount = new Vector2Int(low, high);

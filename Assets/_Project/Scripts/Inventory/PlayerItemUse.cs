@@ -113,30 +113,34 @@ public class PlayerItemUse : MonoBehaviour
 
     void OnGUI()
     {
-        if (inventory == null || stats == null || controller == null)
-            return;
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
+        {
+            if (inventory == null || stats == null || controller == null)
+                return;
 
-        float width = Mathf.Min(340f, Screen.width - 20f);
+            float width = Mathf.Min(340f, RefactoryUILayout.Width - 20f);
 
-        Rect box = new Rect(
-            10,
-            Mathf.Max(10, Screen.height - 125),
-            width,
-            115
-        );
+            Rect box = new Rect(
+                10,
+                Mathf.Max(10, RefactoryUILayout.Height - 125),
+                width,
+                115
+            );
 
-        string info =
-            "ITEMS / UPGRADES\n" +
-            "1 - Potion: " +
-            inventory.GetItemCount("health_potion") + "\n" +
-            "2 - Weapon: " +
-            inventory.GetItemCount("weapon_upgrade") +
-            " | DMG: " + controller.projectileDamage + "\n" +
-            "3 - Armor: " +
-            inventory.GetItemCount("armor_upgrade") +
-            " | Protection: " +
-            Mathf.RoundToInt(stats.armorReduction * 100f) + "%";
+            string info =
+                "ITEMS / UPGRADES\n" +
+                "1 - Potion: " +
+                inventory.GetItemCount("health_potion") + "\n" +
+                "2 - Weapon: " +
+                inventory.GetItemCount("weapon_upgrade") +
+                " | DMG: " + controller.projectileDamage + "\n" +
+                "3 - Armor: " +
+                inventory.GetItemCount("armor_upgrade") +
+                " | Protection: " +
+                Mathf.RoundToInt(stats.armorReduction * 100f) + "%";
 
-        GUI.Box(box, info);
+            GUI.Box(box, info);
+        }
     }
 }

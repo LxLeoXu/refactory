@@ -181,16 +181,20 @@ public class GJFieldTurretDeployer : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showHint || inventory == null || RoomAt(transform.position) == null) return;
-        turrets.RemoveAll(t => t == null);
-        string id = ActualScrapId();
-        string label = "[Q] Mini Turret (" + scrapCost + " Scrap)   " +
-            inventory.GetItemCount(id) + " Scrap   " + turrets.Count + "/" + maximumActiveTurrets;
-        Rect rect = new Rect(Mathf.Max(5f, (Screen.width - 290f) / 2f),
-            Screen.height - 61f, 290f, 26f);
-        GUI.Box(rect, label);
-        if (Time.unscaledTime < noticeUntil)
-            GUI.Label(new Rect(rect.x, rect.y - 25f, 350f, 24f), notice);
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
+        {
+            if (!showHint || inventory == null || RoomAt(transform.position) == null) return;
+            turrets.RemoveAll(t => t == null);
+            string id = ActualScrapId();
+            string label = "[Q] Mini Turret (" + scrapCost + " Scrap)   " +
+                inventory.GetItemCount(id) + " Scrap   " + turrets.Count + "/" + maximumActiveTurrets;
+            Rect rect = new Rect(Mathf.Max(5f, (RefactoryUILayout.Width - 290f) / 2f),
+                RefactoryUILayout.Height - 42f, 290f, 26f);
+            GUI.Box(rect, label);
+            if (Time.unscaledTime < noticeUntil)
+                GUI.Label(new Rect(rect.x, rect.y - 25f, 350f, 24f), notice);
+        }
     }
 
 #if UNITY_EDITOR

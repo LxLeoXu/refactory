@@ -1,0 +1,1 @@
+PASS: both actual boss prefabs. Factory projectile = 17 HP once; starter = 13 HP once. Phase 2, locked warning aim, recovery, ring, Iron Warden charge and Forge Heart shockwave observed. Death clears room, opens connected doors, removes boss bullets. Returned to base.

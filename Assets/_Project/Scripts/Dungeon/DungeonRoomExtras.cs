@@ -16,7 +16,6 @@ public class DungeonRoomExtras : MonoBehaviour
     float battleChestChance;
     bool battleChestRolled;
     bool chestSpawned;
-    bool restUsed;
     Vector2 rewardPosition = new Vector2(0f,1.8f);
 
     // Povodna signatura ostava, aby sa nepokazili ine existujuce skripty.
@@ -37,7 +36,6 @@ public class DungeonRoomExtras : MonoBehaviour
         battleChestChance = Mathf.Clamp01(chestChance);
         battleChestRolled = false;
         chestSpawned = false;
-        restUsed = false;
         if (useTiles) ApplyRoomTiles();
         if(kind==DungeonRoomKind.Trap || kind==DungeonRoomKind.Maze)
         {
@@ -46,17 +44,6 @@ public class DungeonRoomExtras : MonoBehaviour
             rewardPosition=content.RewardPosition;
         }
         else if (obstacles) PlaceProps(actualSize, traps);
-    }
-
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (kind != DungeonRoomKind.Rest || restUsed || !other.CompareTag("Player")) return;
-        PlayerStats stats = other.GetComponentInParent<PlayerStats>();
-        if (stats == null || stats.IsDead) return;
-        restUsed = true;
-        stats.Heal(25f);
-        stats.Eat(30f);
-        Debug.Log("REST ROOM: +25 HP, +30 hlad");
     }
 
     void Update()
@@ -104,7 +91,7 @@ public class DungeonRoomExtras : MonoBehaviour
             foreach(var collider in chest.GetComponentsInChildren<Collider2D>()) collider.isTrigger=true;
         LootChest loot = chest.GetComponent<LootChest>();
         if (loot == null) loot = chest.AddComponent<LootChest>();
-        if(kind==DungeonRoomKind.Maze) loot.rewardScatterRadius=0.3f;
+        if(kind==DungeonRoomKind.Maze) loot.rewardScatterRadius=0.15f;
         loot.SetTier(tier);
     }
 
@@ -184,7 +171,7 @@ public class DungeonRoomExtras : MonoBehaviour
                 || kind == DungeonRoomKind.Elite))
             {
                 GameObject trap = Prop("Trap_SE", "trap_spikes", new Vector2(x, -y),
-                    new Vector2(1.3f, 1.3f), false, new Color(0.75f, 0.18f, 0.15f));
+                    Vector2.one, false, new Color(0.75f, 0.18f, 0.15f));
                 BoxCollider2D col = trap.AddComponent<BoxCollider2D>();
                 col.isTrigger = true;
                 col.size = trap.GetComponent<SpriteRenderer>().sprite.bounds.size;
@@ -200,7 +187,7 @@ public class DungeonRoomExtras : MonoBehaviour
         go.transform.SetParent(transform, false);
         go.transform.localPosition = pos;
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        Sprite sprite = RefactorySpriteCatalog.Load("DungeonTiles/" + spriteId);
+        Sprite sprite = spriteId == "trap_spikes" ? DungeonTrapPixelArt.Frame(DungeonSpikeTrap.Phase.Active) : RefactorySpriteCatalog.Load("DungeonTiles/" + spriteId);
         if (sprite == null)
         {
             Texture2D white = Texture2D.whiteTexture;
@@ -209,7 +196,7 @@ public class DungeonRoomExtras : MonoBehaviour
             sr.color = fallbackColor;
         }
         sr.sprite = sprite;
-        sr.sortingOrder = 1;
+        sr.sortingOrder = spriteId == "trap_spikes" ? -2 : 1;
         Vector2 actual = sprite.bounds.size;
         go.transform.localScale = new Vector3(
             displaySize.x / Mathf.Max(0.0001f, actual.x),

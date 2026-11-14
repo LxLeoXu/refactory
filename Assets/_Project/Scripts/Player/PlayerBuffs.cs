@@ -147,18 +147,22 @@ public class PlayerBuffs : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showBuffs || active.Count == 0) return;
-        float width = 225f;
-        float x = 10f;
-        float y = 110f;
-        GUI.Box(new Rect(x, y, width, 27f + active.Count * 23f), "ACTIVE BUFFS");
-        int line = 0;
-        foreach (var entry in active)
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
         {
-            float left = Mathf.Max(0f, entry.Value.endsAt - Time.time);
-            GUI.Label(new Rect(x + 10f, y + 25f + line * 23f, width - 15f, 21f),
-                entry.Key + " : " + left.ToString("0") + "s");
-            line++;
+            if (!showBuffs || active.Count == 0) return;
+            float width = 225f;
+            float x = 10f;
+            float y = 140f;
+            GUI.Box(new Rect(x, y, width, 27f + active.Count * 23f), "ACTIVE BUFFS");
+            int line = 0;
+            foreach (var entry in active)
+            {
+                float left = Mathf.Max(0f, entry.Value.endsAt - Time.time);
+                GUI.Label(new Rect(x + 10f, y + 25f + line * 23f, width - 15f, 21f),
+                    entry.Key + " : " + left.ToString("0") + "s");
+                line++;
+            }
         }
     }
 

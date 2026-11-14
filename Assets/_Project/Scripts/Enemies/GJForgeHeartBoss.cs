@@ -1,260 +1,291 @@
-using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
-// Boss s vlastnym HP, dvoma fazami a citatelnymi varovaniami.
-// Nepotrebuje Enemy.cs a funguje so starymi aj Factory Weapon projektilmi.
 [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
 public class GJForgeHeartBoss : MonoBehaviour, IDamageable
 {
-    [Header("Boss HP")]
-    [Min(1f)] public float maxHealth = 220f;
+    [Header("Encounter")]
+    public BossCombatKind combatKind = BossCombatKind.ForgeHeart;
+    [Min(1f)] public float maxHealth = 275f;
     [Min(1f)] public float defaultProjectileDamage = 10f;
-
-    [Header("Pohyb a kontakt")]
+    [Header("Movement and contact")]
     [Min(0f)] public float moveSpeed = 1.5f;
     [Min(1f)] public float preferredDistance = 4f;
     [Min(0f)] public float contactDamage = 11f;
     [Min(0.1f)] public float contactCooldown = 1.1f;
-
-    [Header("Utocenie")]
-    [Min(0.1f)] public float attackCooldown = 3.0f;
-    [Min(0.1f)] public float warningTime = 0.85f;
-    [Min(0.1f)] public float bulletSpeed = 5.7f;
-    [Min(0.1f)] public float bulletDamage = 8f;
+    [Header("Attacks")]
+    [Min(0.1f)] public float attackCooldown = 3f;
+    [Min(0.7f)] public float warningTime = 0.95f;
+    [Min(0.1f)] public float bulletSpeed = 6.5f;
+    [Min(0.1f)] public float bulletDamage = 9f;
     [Min(0.2f)] public float shockwaveRadius = 3.2f;
     [Min(0f)] public float shockwaveDamage = 13f;
     [Min(1f)] public float engageRange = 14f;
-
-    [Header("UI")]
     public bool showBossHealthBar = true;
 
-    enum Attack { TripleShot, BulletRing, Shockwave }
-    Attack pendingAttack;
-    float health;
-    float nextAttack;
-    float resolveAt;
-    float nextContact;
-    float lastTargetSearch;
-    int attackNumber;
-    bool warning;
-    bool phaseTwo;
-    bool defeated;
+    public float HealthFraction => Mathf.Clamp01(health / Mathf.Max(1f,maxHealth));
+    public bool IsPhaseTwo => phaseTwo;
+    public bool IsDefeated => defeated;
+    enum State { Approach, Warning, Charge, Recovery, Transition }
+    State state;
+    BossAttackKind attack;
+    float health, until, nextContact, nextSearch;
+    int turn;
+    bool phaseTwo, defeated, engaged;
     Rigidbody2D rb;
+    Room room;
     Transform player;
     PlayerStats playerStats;
     SpriteRenderer sprite;
-    Color normalColor;
-    SpriteRenderer warningCircle;
-    readonly HashSet<int> handledProjectiles = new HashSet<int>();
+    Color baseColor;
+    Vector2 lockedAim, lockedOrigin;
+    float chargeSpeed, chargeDuration;
+    GameObject telegraph;
 
-    public float HealthFraction { get { return Mathf.Clamp01(health / Mathf.Max(1f, maxHealth)); } }
+    readonly List<GJForgeHeartBullet> bullets = new List<GJForgeHeartBullet>();
+    readonly HashSet<int> handledProjectiles = new HashSet<int>();
 
     void Awake()
     {
-        health = Mathf.Max(1f, maxHealth);
-        rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
-        rb.freezeRotation = true;
-        sprite = GetComponentInChildren<SpriteRenderer>();
-        if (sprite != null) normalColor = sprite.color;
-        nextAttack = Time.time + 1.7f;
+        rb=GetComponent<Rigidbody2D>(); rb.gravityScale=0; rb.freezeRotation=true;
+        rb.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
+        room=GetComponentInParent<Room>();
+        sprite=GetComponentInChildren<SpriteRenderer>();
+        baseColor=sprite != null ? sprite.color : Color.white;
+        health=Mathf.Max(1f,maxHealth);
+        state=State.Approach; until=Time.time+1.7f;
     }
 
-    void Start() { FindPlayer(); }
+    // Called by the existing Enemy_Boss without replacing its prefab or visuals.
+    public void ConfigureLegacy(Enemy source)
+    {
+        combatKind=BossCombatKind.IronWarden;
+        maxHealth=Mathf.Max(225f,source.maxHealth); health=maxHealth;
+        moveSpeed=1.8f; preferredDistance=4.5f;
+        contactDamage=source.contactDamage; contactCooldown=Mathf.Max(0.8f,source.attackCooldown);
+        bulletSpeed=6.7f; bulletDamage=source.bulletDamage;
+        attackCooldown=2.6f; warningTime=1f;
+    }
 
     void FindPlayer()
     {
-        lastTargetSearch = Time.time;
-        GameObject found = GameObject.FindGameObjectWithTag("Player");
-        if (found == null) return;
-        player = found.transform;
-        playerStats = found.GetComponent<PlayerStats>();
+        nextSearch=Time.time+1f;
+        var found=GameObject.FindGameObjectWithTag("Player");
+        if(found==null) return;
+        player=found.transform; playerStats=found.GetComponent<PlayerStats>();
     }
 
-    void FixedUpdate()
+    bool PlayerInArena()
     {
-        if (defeated || player == null || (playerStats != null && playerStats.IsDead) || warning)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-        Vector2 vector = (Vector2)player.position - rb.position;
-        float distance = vector.magnitude;
-        Vector2 direction = distance > 0.01f ? vector / distance : Vector2.zero;
-        float delta = distance - preferredDistance;
-        rb.linearVelocity = Mathf.Abs(delta) < 0.8f ? Vector2.zero
-            : direction * (delta > 0f ? moveSpeed : -moveSpeed);
+        if(player==null || playerStats==null || playerStats.IsDead) return false;
+        if(room==null) return Vector2.Distance(transform.position,player.position)<=engageRange;
+        Vector2 local=room.transform.InverseTransformPoint(player.position);
+        return room.HasEntered && Mathf.Abs(local.x)<room.Size.x*0.5f && Mathf.Abs(local.y)<room.Size.y*0.5f;
     }
 
     void Update()
     {
-        if (defeated) return;
-        if (player == null && Time.time > lastTargetSearch + 1f) FindPlayer();
-        if (player == null || (playerStats != null && playerStats.IsDead))
+        if(defeated) return;
+        if(player==null && Time.time>=nextSearch) FindPlayer();
+        bool active=PlayerInArena();
+        if(!active)
         {
-            FinishWarning();
+            if(engaged) { ClearTelegraph(); ClearBullets(); state=State.Approach; until=Time.time+1.7f; }
+            engaged=false; rb.linearVelocity=Vector2.zero; return;
+        }
+        if(!engaged) { engaged=true; until=Time.time+1.7f; }
+        bullets.RemoveAll(b=>b==null);
+        if(sprite!=null)
+            sprite.color=state==State.Warning && Mathf.FloorToInt(Time.time*8)%2==0
+                ? Color.white : phaseTwo ? Color.Lerp(baseColor,new Color(1f,0.5f,0.25f),0.4f) : baseColor;
+        if(Time.time<until) return;
+        if(state==State.Warning) { ResolveAttack(); return; }
+        if(state==State.Charge) { Recover(); return; }
+        if(state==State.Transition) { state=State.Recovery; until=Time.time+0.8f; return; }
+        if(state==State.Recovery) { state=State.Approach; until=Time.time+0.65f; return; }
+        BeginAttack();
+    }
+
+    void FixedUpdate()
+    {
+        if(defeated || !engaged || !PlayerInArena()) { rb.linearVelocity=Vector2.zero; return; }
+        if(state==State.Charge) { rb.linearVelocity=lockedAim*chargeSpeed; return; }
+        if(state!=State.Approach) { rb.linearVelocity=Vector2.zero; return; }
+        Vector2 delta=(Vector2)player.position-rb.position;
+        float difference=delta.magnitude-preferredDistance;
+        rb.linearVelocity=Mathf.Abs(difference)<0.7f ? Vector2.zero : delta.normalized*Mathf.Sign(difference)*moveSpeed;
+    }
+
+    void BeginAttack()
+    {
+        attack=BossCombatPattern.Select(combatKind,phaseTwo,turn++);
+        lockedOrigin=rb.position;
+        lockedAim=((Vector2)player.position-lockedOrigin).normalized;
+        if(lockedAim.sqrMagnitude<0.01f) lockedAim=Vector2.up;
+        // Freeze aim for the whole windup: the warning is a promise, not a tracker.
+        rb.linearVelocity=Vector2.zero;
+        state=State.Warning;
+        until=Time.time+BossCombatPattern.Windup(warningTime,phaseTwo);
+        ShowTelegraph();
+    }
+
+    void ResolveAttack()
+    {
+        ClearTelegraph();
+        if(attack==BossAttackKind.Charge)
+        {
+            state=State.Charge; until=Time.time+chargeDuration;
             return;
         }
-
-        if (warning)
+        if(attack==BossAttackKind.Shockwave)
         {
-            if (sprite != null)
-                sprite.color = (Mathf.FloorToInt(Time.time * 9f) % 2 == 0) ? Color.white : normalColor;
-            if (warningCircle != null)
-                warningCircle.color = (Mathf.FloorToInt(Time.time * 9f) % 2 == 0)
-                    ? new Color(1f, 0.25f, 0.1f, 0.75f) : new Color(1f, 0.85f, 0.25f, 0.9f);
-            if (Time.time >= resolveAt)
-            {
-                ExecuteAttack();
-                FinishWarning();
-                nextAttack = Time.time + attackCooldown * (phaseTwo ? 0.67f : 1f);
-            }
-            return;
+            BossAttackPulse.Spawn(lockedOrigin,shockwaveRadius,room!=null ? room.transform : transform.parent);
+            var target=player.GetComponent<Collider2D>();
+            Vector2 closest=target!=null ? target.ClosestPoint(lockedOrigin) : (Vector2)player.position;
+            if(Vector2.Distance(lockedOrigin,closest)<=shockwaveRadius && HasLineOfSight())
+                playerStats.TakeDamage(shockwaveDamage,((Vector2)player.position-lockedOrigin).normalized);
         }
-
-        if (Time.time < nextAttack || Vector2.Distance(transform.position, player.position) > engageRange) return;
-        int pattern = attackNumber++ % (phaseTwo ? 3 : 2);
-        pendingAttack = phaseTwo
-            ? (pattern == 0 ? Attack.TripleShot : pattern == 1 ? Attack.BulletRing : Attack.Shockwave)
-            : (pattern == 0 ? Attack.TripleShot : Attack.Shockwave);
-        warning = true;
-        resolveAt = Time.time + warningTime * (phaseTwo ? 0.8f : 1f);
-        if (pendingAttack == Attack.Shockwave) ShowShockwaveWarning();
-    }
-
-    void ExecuteAttack()
-    {
-        if (player == null) return;
-        Vector2 origin = transform.position;
-        Vector2 aiming = ((Vector2)player.position - origin).normalized;
-        if (aiming.sqrMagnitude < 0.01f) aiming = Vector2.up;
-        Transform bulletParent = transform.parent; // v izbe, nie ako dieta pohybujuceho sa bossa
-
-        if (pendingAttack == Attack.TripleShot)
+        else
         {
-            for (int i = -1; i <= 1; i++)
+            foreach(float angle in BossCombatPattern.Angles(attack,phaseTwo))
             {
-                Vector2 dir = Quaternion.Euler(0f, 0f, i * (phaseTwo ? 22f : 16f)) * aiming;
-                GJForgeHeartBullet.Spawn(origin + aiming * 0.75f, dir,
-                    bulletSpeed * (phaseTwo ? 1.15f : 1f), bulletDamage, 4f, bulletParent);
+                Vector2 direction=Quaternion.Euler(0,0,angle)*lockedAim;
+                var bullet=GJForgeHeartBullet.Spawn(lockedOrigin,direction,
+                    bulletSpeed*(attack==BossAttackKind.Ring ? 0.75f : 1f),bulletDamage,4f,room!=null ? room.transform : transform.parent,combatKind);
+                if(bullet!=null) bullets.Add(bullet);
             }
         }
-        else if (pendingAttack == Attack.BulletRing)
+        Recover();
+    }
+
+    bool HasLineOfSight()
+    {
+        foreach(var hit in Physics2D.LinecastAll(lockedOrigin,player.position))
+            if(hit.collider!=null && !hit.collider.isTrigger && !hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(player)) return false;
+        return true;
+    }
+
+    void Recover()
+    {
+        rb.linearVelocity=Vector2.zero;
+        state=State.Recovery;
+        until=Time.time+BossCombatPattern.Recovery(attackCooldown,phaseTwo);
+    }
+
+    float BodyRadius()
+    {
+        var c=GetComponent<CircleCollider2D>();
+        return c.radius*Mathf.Max(Mathf.Abs(transform.lossyScale.x),Mathf.Abs(transform.lossyScale.y));
+    }
+
+    void ShowTelegraph()
+    {
+        ClearTelegraph();
+        telegraph=new GameObject("Boss_AttackWarning");
+        telegraph.transform.SetParent(room!=null ? room.transform : transform.parent,true);
+        telegraph.transform.position=lockedOrigin;
+        Color danger=new Color(1f,0.65f,0.15f,0.65f);
+        if(attack==BossAttackKind.Shockwave)
         {
-            int count = 10;
-            for (int i = 0; i < count; i++)
-            {
-                float angle = i * Mathf.PI * 2f / count + Time.time * 0.3f;
-                Vector2 dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                GJForgeHeartBullet.Spawn(origin + dir * 0.85f, dir,
-                    bulletSpeed * 0.75f, bulletDamage * 0.8f, 4f, bulletParent);
-            }
+            var ring=telegraph.AddComponent<SpriteRenderer>(); ring.sprite=GJForgeHeartBullet.WarningRingSprite;
+            ring.color=danger; ring.sortingOrder=7;
+            telegraph.transform.localScale=Vector3.one*(shockwaveRadius*2f);
         }
-        else if (pendingAttack == Attack.Shockwave)
+        else if(attack==BossAttackKind.Charge)
         {
-            if (Vector2.Distance(origin, player.position) <= shockwaveRadius &&
-                playerStats != null && !playerStats.IsDead)
-                playerStats.TakeDamage(shockwaveDamage,
-                    ((Vector2)player.position - origin).normalized);
+            chargeSpeed=phaseTwo ? 10f : 8f; chargeDuration=0.55f;
+            float radius=BodyRadius();
+            MarkLine(lockedAim,chargeSpeed*chargeDuration+radius,radius*2f+0.15f,new Color(1f,0.5f,0.15f,0.35f));
         }
-    }
-
-    void ShowShockwaveWarning()
-    {
-        if (warningCircle == null)
+        else
         {
-            GameObject ring = new GameObject("Shockwave_Warning");
-            ring.transform.SetParent(transform, false);
-            warningCircle = ring.AddComponent<SpriteRenderer>();
-            warningCircle.sprite = GJForgeHeartBullet.WarningRingSprite;
-            warningCircle.sortingOrder = 8;
+            foreach(float angle in BossCombatPattern.Angles(attack,phaseTwo))
+                MarkLine(Quaternion.Euler(0,0,angle)*lockedAim,8f,0.09f,danger);
+            if(attack==BossAttackKind.Ring) MarkLine(lockedAim,6f,0.25f,new Color(0.2f,1f,0.7f,0.7f));
         }
-        float scale = Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.x));
-        warningCircle.transform.localScale = Vector3.one * (shockwaveRadius * 2f / scale);
-        warningCircle.gameObject.SetActive(true);
     }
 
-    void FinishWarning()
+    void MarkLine(Vector2 direction,float length,float width,Color color)
     {
-        warning = false;
-        if (sprite != null) sprite.color = normalColor;
-        if (warningCircle != null) warningCircle.gameObject.SetActive(false);
+
+        var line=new GameObject("WarningLane"); line.transform.SetParent(telegraph.transform,false);
+        line.transform.localPosition=direction*length*0.5f;
+        line.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);
+        var sr=line.AddComponent<SpriteRenderer>(); sr.sprite=BossAttackArt.Lane;
+        sr.drawMode=SpriteDrawMode.Tiled; sr.size=new Vector2(length,Mathf.Max(0.18f,width));
+        sr.color=color; sr.sortingOrder=-1;
     }
 
-    public void TakeDamage(float damage, Vector2 hitDirection)
+    void ClearTelegraph()
     {
-        if (defeated || damage <= 0f) return;
-        health = Mathf.Max(0f, health - damage);
-        if (!phaseTwo && health <= maxHealth * 0.5f)
+        if(telegraph!=null) { telegraph.SetActive(false); Destroy(telegraph); telegraph=null; }
+    }
+    void ClearBullets()
+    {
+        foreach(var bullet in bullets) if(bullet!=null) { bullet.gameObject.SetActive(false); Destroy(bullet.gameObject); }
+        bullets.Clear();
+    }
+    void OnDisable()
+    {
+        ClearTelegraph(); ClearBullets(); if(rb!=null) rb.linearVelocity=Vector2.zero;
+    }
+
+    public void TakeDamage(float damage,Vector2 hitDirection)
+    {
+        if(defeated || damage<=0f) return;
+        health=Mathf.Max(0f,health-damage);
+        if(health<=0f)
         {
-            phaseTwo = true;
-            normalColor = new Color(1f, 0.55f, 0.42f, 1f);
-            if (sprite != null && !warning) sprite.color = normalColor;
-            nextAttack = Mathf.Min(nextAttack, Time.time + 0.7f);
-            Debug.Log("FORGE HEART: Phase 2!");
+            defeated=true; rb.linearVelocity=Vector2.zero; ClearTelegraph(); ClearBullets();
+            var loot=GetComponent("EnemyLoot"); if(loot!=null) loot.SendMessage("Drop",SendMessageOptions.DontRequireReceiver);
+            Destroy(gameObject); return;
         }
-        if (health > 0f) return;
-        defeated = true;
-        // Volitelny loot, ak na prefab neskor pridas EnemyLoot.
-        Component loot = GetComponent("EnemyLoot");
-        if (loot != null) loot.SendMessage("Drop", SendMessageOptions.DontRequireReceiver);
-        Destroy(gameObject); // BossSelector a Room cakaju na zmiznutie bossa
+        if(!phaseTwo && health<=maxHealth*0.6f)
+        {
+            phaseTwo=true; ClearTelegraph(); ClearBullets(); rb.linearVelocity=Vector2.zero;
+            state=State.Transition; until=Time.time+1.6f;
+        }
     }
 
-    void OnTriggerEnter2D(Collider2D other) { ProcessProjectile(other); }
-    void OnCollisionEnter2D(Collision2D collision) { ProcessProjectile(collision.collider); }
-
-    void ProcessProjectile(Collider2D col)
+    void OnTriggerEnter2D(Collider2D other) { ProjectileHit(other); }
+    void OnCollisionEnter2D(Collision2D other)
     {
-        if (defeated || col == null || !col.CompareTag("Projectile")) return;
-        GameObject projectile = col.attachedRigidbody != null ? col.attachedRigidbody.gameObject : col.gameObject;
-        // FactoryWeaponHit uz sam vola IDamageable.TakeDamage - NEPOSKODZOVAT 2x.
-        if (projectile.GetComponent("FactoryWeaponHit") != null ||
-            col.GetComponent("FactoryWeaponHit") != null) return;
-        if (!handledProjectiles.Add(projectile.GetInstanceID())) return;
-        TakeDamage(ReadProjectileDamage(projectile),
-            ((Vector2)transform.position - (Vector2)projectile.transform.position).normalized);
-        Destroy(projectile);
+        ProjectileHit(other.collider);
+        if(state==State.Charge && other.collider.GetComponentInParent<PlayerStats>()==null && !other.collider.CompareTag("Projectile")) Recover();
     }
-
-    float ReadProjectileDamage(GameObject projectile)
+    void ProjectileHit(Collider2D other)
     {
-        Component component = projectile.GetComponent("Projectile");
-        if (component == null) return defaultProjectileDamage;
-        Type type = component.GetType();
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public;
-        PropertyInfo property = type.GetProperty("Damage", flags);
-        if (property != null && property.PropertyType == typeof(float))
-            return Mathf.Max(0f, (float)property.GetValue(component, null));
-        FieldInfo field = type.GetField("Damage", flags);
-        if (field != null && field.FieldType == typeof(float))
-            return Mathf.Max(0f, (float)field.GetValue(component));
-        return defaultProjectileDamage;
+        if(defeated || other==null || !other.CompareTag("Projectile")) return;
+        if(other.GetComponentInParent<FactoryWeaponHit>()!=null) return;
+        var projectile=other.GetComponentInParent<Projectile>();
+        GameObject source=projectile!=null ? projectile.gameObject : other.gameObject;
+        if(!handledProjectiles.Add(source.GetInstanceID())) return;
+        TakeDamage(projectile!=null ? projectile.Damage : defaultProjectileDamage,Vector2.zero);
+        Destroy(source);
     }
-
     void OnCollisionStay2D(Collision2D collision) { Contact(collision.collider); }
     void OnTriggerStay2D(Collider2D other) { Contact(other); }
-
     void Contact(Collider2D other)
     {
-        if (defeated || other == null || Time.time < nextContact) return;
-        PlayerStats stats = other.GetComponentInParent<PlayerStats>();
-        if (stats == null || stats.IsDead) return;
-        stats.TakeDamage(contactDamage,
-            ((Vector2)stats.transform.position - (Vector2)transform.position).normalized);
-        nextContact = Time.time + contactCooldown;
+        if(defeated || !engaged || state==State.Transition || Time.time<nextContact) return;
+        var stats=other.GetComponentInParent<PlayerStats>();
+        if(stats==null || stats.IsDead) return;
+        stats.TakeDamage(contactDamage,((Vector2)stats.transform.position-rb.position).normalized);
+        nextContact=Time.time+Mathf.Max(0.5f,contactCooldown);
     }
-
     void OnGUI()
     {
-        if (defeated || !showBossHealthBar) return;
-        float w = Mathf.Min(420f, Screen.width - 30f);
-        float x = (Screen.width - w) * 0.5f;
-        GUI.Box(new Rect(x, 16f, w, 54f), "FORGE HEART  -  PHASE " + (phaseTwo ? "2" : "1"));
-        GUI.Box(new Rect(x + 12f, 44f, (w - 24f) * HealthFraction, 15f), GUIContent.none);
-        GUI.Label(new Rect(x + 15f, 41f, w - 30f, 20f),
-            Mathf.CeilToInt(health) + " / " + Mathf.CeilToInt(maxHealth) + " HP");
+        if(!engaged || defeated || !showBossHealthBar || !RefactoryUILayout.CanDraw(this)) return;
+        using(RefactoryUILayout.Begin(this))
+        {
+            float x=(RefactoryUILayout.Width-420f)*0.5f;
+            string name=combatKind==BossCombatKind.ForgeHeart ? "FORGE HEART" : "IRON WARDEN";
+            string status=state==State.Transition ? "FAZA 2 - PREHRIATIE" : state==State.Recovery ? "ODDYCH - UTOC!" : state==State.Warning ? attack.ToString().ToUpperInvariant() : "FAZA "+(phaseTwo ? "2" : "1");
+            GUI.Box(new Rect(x,16,420,72),name+"  |  "+status);
+            GUI.Box(new Rect(x+12,44,396,16),GUIContent.none);
+            Color old=GUI.color; GUI.color=new Color(0.9f,0.25f,0.1f);
+            GUI.DrawTexture(new Rect(x+13,45,394*HealthFraction,14),Texture2D.whiteTexture); GUI.color=old;
+            GUI.Label(new Rect(x+15,62,390,20),Mathf.CeilToInt(health)+" / "+Mathf.CeilToInt(maxHealth)+" HP");
+        }
     }
 }

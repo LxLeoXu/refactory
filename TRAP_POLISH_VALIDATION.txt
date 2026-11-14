@@ -1,0 +1,1 @@
+PASS: 9 size/pattern cases; centre and perimeter clearance; player-sized gaps; staggered activation; four point-filtered pixel art frames. Existing 500 layout + 300 maze checks also pass.

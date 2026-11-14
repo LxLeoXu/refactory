@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Originalne hudobne loopy: Base / Dungeon / Boss.
-// Nemení existujuce komponenty hraca ani dungeonu.
+// NemenÃ­ existujuce komponenty hraca ani dungeonu.
 [DisallowMultipleComponent]
 public class GJGameMusic : MonoBehaviour
 {
@@ -25,6 +25,9 @@ public class GJGameMusic : MonoBehaviour
     private Transform player;
     private float nextCheck;
     private MusicArea activeArea;
+    private RunManager run;
+    private float firstGain, secondGain;
+    public MusicArea ActiveArea => activeArea;
 
     void Awake()
     {
@@ -64,18 +67,17 @@ public class GJGameMusic : MonoBehaviour
             DetectRoom();
         }
 
-        float step = Time.unscaledDeltaTime * Mathf.Max(0.01f, volume) /
+        float step = Time.unscaledDeltaTime /
                      Mathf.Max(0.05f, crossfadeSeconds);
-        if (first != null) Fade(first, step);
-        if (second != null) Fade(second, step);
+        if (first != null) Fade(first, ref firstGain, step);
+        if (second != null) Fade(second, ref secondGain, step);
     }
 
-    void Fade(AudioSource source, float step)
+    void Fade(AudioSource source, ref float gain, float step)
     {
-        float target = source == current ? volume : 0f;
-        source.volume = Mathf.MoveTowards(source.volume, target, step);
-        if (source != current && source.isPlaying && source.volume <= 0.0001f)
-            source.Stop();
+        gain = Mathf.MoveTowards(gain, source == current ? 1f : 0f, step);
+        source.volume = gain * Mathf.Clamp01(volume) * Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume",1f));
+        if (source != current && source.isPlaying && gain <= 0.0001f) source.Stop();
     }
 
     void DetectRoom()
@@ -92,39 +94,48 @@ public class GJGameMusic : MonoBehaviour
             return;
         }
 
-        Room[] rooms = FindObjectsByType<Room>(FindObjectsSortMode.None);
-        for (int i = 0; i < rooms.Length; i++)
+        if(run == null) run = FindFirstObjectByType<RunManager>();
+        if(run != null)
         {
-            Room room = rooms[i];
-            if (room == null || !room.isActiveAndEnabled) continue;
-            BoxCollider2D trigger = room.GetComponent<BoxCollider2D>();
-            if (trigger == null || !trigger.bounds.Contains(player.position)) continue;
-
-            bool bossFight = room.type == RoomType.Boss && !room.IsCleared;
-            ChangeMusic(bossFight ? MusicArea.Boss : MusicArea.Dungeon);
-            return;
+            // Door thresholds are outside Room's entry trigger. A running
+            // expedition remains dungeon music until RunManager ends it.
+            if(!run.IsInDungeon || (run.playerStats != null && run.playerStats.IsDead))
+            { ChangeMusic(MusicArea.Base); return; }
+            if(run.dungeon != null)
+                foreach(var room in run.dungeon.GeneratedRooms)
+                    if(IsBossFight(room)) { ChangeMusic(MusicArea.Boss); return; }
+            ChangeMusic(MusicArea.Dungeon); return;
         }
-
+        // Standalone test scenes without RunManager use the entire room bounds.
+        foreach(var room in FindObjectsByType<Room>(FindObjectsSortMode.None))
+            if(ContainsPlayer(room))
+            { ChangeMusic(IsBossFight(room) ? MusicArea.Boss : MusicArea.Dungeon); return; }
         ChangeMusic(MusicArea.Base);
     }
 
+    bool ContainsPlayer(Room room)
+    {
+        if(room==null || !room.isActiveAndEnabled || player==null) return false;
+        Vector2 p=room.transform.InverseTransformPoint(player.position);
+        return Mathf.Abs(p.x)<=room.Size.x*0.5f && Mathf.Abs(p.y)<=room.Size.y*0.5f;
+    }
+    bool IsBossFight(Room room) => ContainsPlayer(room) && room.type==RoomType.Boss && room.HasEntered && !room.IsCleared;
+
     void ChangeMusic(MusicArea area)
     {
-        AudioClip clip = area == MusicArea.Boss ? bossMusic :
-                         area == MusicArea.Dungeon ? dungeonMusic : baseMusic;
-        if (clip == null) return;
-        if (current != null && current.clip == clip && current.isPlaying)
-        {
-            activeArea = area;
-            return;
-        }
-        AudioSource incoming = current == first ? second : first;
-        incoming.Stop();
-        incoming.clip = clip;
-        incoming.volume = 0f;
-        incoming.Play();
-        current = incoming;
-        activeArea = area;
+        activeArea=area;
+        AudioClip clip=area==MusicArea.Boss ? bossMusic : area==MusicArea.Dungeon ? dungeonMusic : baseMusic;
+        // Missing optional tracks fall back without restarting a playing track.
+        if(clip==null) clip=dungeonMusic!=null && area==MusicArea.Boss ? dungeonMusic : baseMusic;
+        if(clip==null) { current=null; return; }
+        if(current!=null && current.clip==clip && current.isPlaying) return;
+        // A -> B -> A during a fade: keep A's playback position and reverse fade.
+        if(first.clip==clip && first.isPlaying) { current=first; return; }
+        if(second.clip==clip && second.isPlaying) { current=second; return; }
+        AudioSource incoming=firstGain<=secondGain ? first : second;
+        incoming.Stop(); incoming.clip=clip; incoming.volume=0f;
+        if(incoming==first) firstGain=0f; else secondGain=0f;
+        incoming.Play(); current=incoming;
     }
 
     [ContextMenu("Test - Base Music")]

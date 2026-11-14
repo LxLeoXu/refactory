@@ -32,6 +32,7 @@ public class Enemy : MonoBehaviour, IDamageable
     public float bulletDamage = 7f;
     public float bulletLifetime = 3f;
 
+    GJForgeHeartBoss bossCombat;
     Rigidbody2D rb;
     Transform player;
     PlayerStats playerStats;
@@ -55,6 +56,13 @@ public class Enemy : MonoBehaviour, IDamageable
         health = maxHealth;
         sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) originalColor = sprite.color;
+        if (behavior == EnemyBehavior.Boss)
+        {
+            bossCombat = GetComponent<GJForgeHeartBoss>();
+            if (bossCombat == null) bossCombat = gameObject.AddComponent<GJForgeHeartBoss>();
+            bossCombat.ConfigureLegacy(this);
+            enabled = false; // One movement/attack controller; damage is forwarded below.
+        }
     }
 
     void Start()
@@ -154,12 +162,12 @@ public class Enemy : MonoBehaviour, IDamageable
         if (behavior == EnemyBehavior.Boss)
         {
             // Boss vystreli tri lahke projektily do vejara.
-            EnemyBullet.Fire(muzzle, Rotate(direction, -18f), bulletSpeed, bulletDamage, bulletLifetime);
-            EnemyBullet.Fire(muzzle, direction, bulletSpeed, bulletDamage, bulletLifetime);
-            EnemyBullet.Fire(muzzle, Rotate(direction, 18f), bulletSpeed, bulletDamage, bulletLifetime);
+            EnemyBullet.Fire(muzzle, Rotate(direction, -18f), bulletSpeed, bulletDamage, bulletLifetime, transform.parent);
+            EnemyBullet.Fire(muzzle, direction, bulletSpeed, bulletDamage, bulletLifetime, transform.parent);
+            EnemyBullet.Fire(muzzle, Rotate(direction, 18f), bulletSpeed, bulletDamage, bulletLifetime, transform.parent);
         }
         else
-            EnemyBullet.Fire(muzzle, direction, bulletSpeed, bulletDamage, bulletLifetime);
+            EnemyBullet.Fire(muzzle, direction, bulletSpeed, bulletDamage, bulletLifetime, transform.parent);
     }
 
     static Vector2 Rotate(Vector2 v, float angle)
@@ -179,7 +187,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void TryContactDamage(Collider2D other)
     {
-        if (Time.time < nextContactTime) return;
+        if (bossCombat != null || Time.time < nextContactTime) return;
         PlayerStats stats = other.GetComponentInParent<PlayerStats>();
         if (stats == null || stats.IsDead) return;
 
@@ -190,7 +198,9 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Projectile")) return;
+        if (bossCombat != null || !other.CompareTag("Projectile")) return;
+        // FactoryWeaponHit already applies IDamageable damage. Do not count it twice.
+        if (other.GetComponentInParent<FactoryWeaponHit>() != null) return;
 
         Projectile bullet = other.GetComponentInParent<Projectile>();
         float hitDamage = bullet != null ? bullet.Damage : projectileDamage;
@@ -203,6 +213,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damage, Vector2 hitDirection)
     {
+        if (bossCombat != null) { bossCombat.TakeDamage(damage, hitDirection); return; }
         if (health <= 0f || damage <= 0f) return;
         health = Mathf.Max(0f, health - damage);
         if (health > 0f) return;

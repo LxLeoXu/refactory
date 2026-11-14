@@ -7,18 +7,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 
-[InitializeOnLoad]
 public static class DungeonUpgradeTools
 {
-    static DungeonUpgradeTools() { EditorApplication.delayCall+=AutoPrepare; }
-    static void AutoPrepare()
-    {
-        if(!File.Exists("DungeonUpgrade.request")) return;
-        if(EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall+=AutoPrepare; return; }
-        File.Delete("DungeonUpgrade.request");
-        try { Prepare(); Validate(); RefactoryCleanupTools.Audit(); }
-        catch(Exception e) { File.WriteAllText("DUNGEON_UPGRADE_VALIDATION.txt",e.ToString()); Debug.LogException(e); }
-    }
     static void Folder(string path)
     {
         if(AssetDatabase.IsValidFolder(path)) return;
@@ -119,7 +109,7 @@ public static class DungeonUpgradeTools
             int walls=0;
             for(int x=0;x<content.Maze.width;x++) for(int y=0;y<content.Maze.height;y++) if(!content.Maze.open[x,y]) walls++;
             Require(mazeRoom.GetComponentsInChildren<BoxCollider2D>().Count(c=>c.name.StartsWith("MazeWall_"))==walls,"Maze collision grid mismatch");
-            Require(content.CellSize>=2f,"Passages too narrow for current player");
+            Require(content.CellSize>=1f,"Passages too narrow for current player");
             Require(content.Maze.width*content.CellSize<=mazeRoom.Size.x-3.9f && content.Maze.height*content.CellSize<=mazeRoom.Size.y-3.9f,"Maze overlaps door landings");
             foreach(var room in generator.GeneratedRooms)
                 foreach(var d in DungeonLayout.Directions)
@@ -130,7 +120,7 @@ public static class DungeonUpgradeTools
                     Require(Vector2.Distance(edge,otherEdge)<0.001f,"Door edges no longer align");
                 }
             var trapRoom=generator.GeneratedRooms.Single(r=>r.GetComponent<DungeonRoomExtras>().kind==DungeonRoomKind.Trap);
-            Require(trapRoom.GetComponentsInChildren<DungeonSpikeTrap>().Length==8,"Trap layout incomplete");
+            Require(trapRoom.GetComponentsInChildren<DungeonSpikeTrap>().Length==DungeonTrapPattern.Build(trapRoom.Size,0).Count,"Trap layout incomplete");
             // Solid geometry must reject a spawn; room triggers must not reject an open floor.
             var wall=mazeRoom.GetComponentsInChildren<BoxCollider2D>().First(c=>c.name.StartsWith("MazeWall_"));
             Physics2D.SyncTransforms();

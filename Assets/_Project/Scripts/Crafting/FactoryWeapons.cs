@@ -26,6 +26,9 @@ public class FactoryWeapons : MonoBehaviour
     FieldInfo playerDamageField;
     float nextShotTime;
     bool initialized;
+    WeaponType loan = WeaponType.Starter, beforeLoan;
+    public bool HasPrototype => loan != WeaponType.Starter;
+    public WeaponType LoanedPrototype => loan;
     string notification;
     float notificationUntil;
 
@@ -40,6 +43,7 @@ public class FactoryWeapons : MonoBehaviour
         inventory = GetComponent<Inventory>();
         ownerCollider = GetComponent<Collider2D>();
         cam = Camera.main;
+        if (stats != null) stats.OnDied += EndPrototype;
         // Older versions of PlayerController lack projectileDamage; this supports both.
         playerDamageField = typeof(PlayerController).GetField("projectileDamage", BindingFlags.Instance | BindingFlags.Public);
     }
@@ -75,8 +79,11 @@ public class FactoryWeapons : MonoBehaviour
             controller.projectilePrefab = projectilePrefab;
     }
 
+    void OnDestroy() { if (stats != null) stats.OnDied -= EndPrototype; }
+
     void Update()
     {
+        if (!RefactoryUILayout.CanDraw(this)) return;
         if (controller == null || !controller.enabled || projectilePrefab == null ||
             (stats != null && stats.IsDead)) return;
 
@@ -109,6 +116,24 @@ public class FactoryWeapons : MonoBehaviour
         if (wantsFire && Time.time >= nextShotTime) Fire();
     }
 
+    public bool IssuePrototype(WeaponType type)
+    {
+        var run = FindFirstObjectByType<RunManager>();
+        if (!initialized || !isActiveAndEnabled || stats == null || stats.IsDead || run == null || !run.IsInDungeon
+            || !FactoryPrototypeResearch.IsUnlocked(type) || loan == type) return false;
+        if (!HasPrototype) beforeLoan = equipped;
+        loan = type; equipped = type;
+        Notify("Prototyp do konca vypravy: " + WeaponName(type));
+        return true;
+    }
+
+    public void EndPrototype()
+    {
+        if (!HasPrototype) return;
+        loan = WeaponType.Starter;
+        equipped = Owns(beforeLoan) ? beforeLoan : WeaponType.Starter;
+    }
+
     public bool Equip(WeaponType type)
     {
         if (!Owns(type))
@@ -123,7 +148,7 @@ public class FactoryWeapons : MonoBehaviour
 
     bool Owns(WeaponType type)
     {
-        if (type == WeaponType.Starter) return true;
+        if (type == WeaponType.Starter || type == loan) return true;
         if (inventory == null) return false;
         string id = type == WeaponType.ScrapShotgun ? ShotgunId :
                     type == WeaponType.CrystalRifle ? RifleId : CannonId;
@@ -215,7 +240,7 @@ public class FactoryWeapons : MonoBehaviour
         return transform.right;
     }
 
-    static string WeaponName(WeaponType w)
+    public static string WeaponName(WeaponType w)
     {
         switch (w)
         {
@@ -235,18 +260,22 @@ public class FactoryWeapons : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showWeaponHud || inventory == null) return;
-        float w = 260f;
-        float x = Mathf.Max(10f, Screen.width - w - 10f);
-        float y = Mathf.Max(10f, Screen.height - 175f);
-        GUI.Box(new Rect(x, y, w, 160f), "FACTORY WEAPONS");
-        GUI.Label(new Rect(x + 10f, y + 25f, w - 20f, 23f), "Equipped: " + WeaponName(equipped));
-        GUI.Label(new Rect(x + 10f, y + 48f, w - 20f, 20f), "[0] Starter");
-        GUI.Label(new Rect(x + 10f, y + 68f, w - 20f, 20f), "[4] Scrap Shotgun " + (Owns(WeaponType.ScrapShotgun) ? "OK" : "LOCK"));
-        GUI.Label(new Rect(x + 10f, y + 88f, w - 20f, 20f), "[5] Crystal Rifle " + (Owns(WeaponType.CrystalRifle) ? "OK" : "LOCK"));
-        GUI.Label(new Rect(x + 10f, y + 108f, w - 20f, 20f), "[6] Furnace Cannon " + (Owns(WeaponType.FurnaceCannon) ? "OK" : "LOCK"));
-        if (Time.unscaledTime < notificationUntil)
-            GUI.Label(new Rect(x + 10f, y + 133f, w - 20f, 20f), notification);
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
+        {
+            if (!showWeaponHud || inventory == null) return;
+            float w = 260f;
+            float x = Mathf.Max(10f, RefactoryUILayout.Width - w - 10f);
+            float y = Mathf.Max(10f, RefactoryUILayout.Height - 248f);
+            GUI.Box(new Rect(x, y, w, 160f), "FACTORY WEAPONS");
+            GUI.Label(new Rect(x + 10f, y + 25f, w - 20f, 23f), (HasPrototype ? "VYPRAVA: " : "Zbran: ") + WeaponName(equipped));
+            GUI.Label(new Rect(x + 10f, y + 48f, w - 20f, 20f), "[0] Starter");
+            GUI.Label(new Rect(x + 10f, y + 68f, w - 20f, 20f), "[4] Scrap Shotgun " + (Owns(WeaponType.ScrapShotgun) ? "OK" : "LOCK"));
+            GUI.Label(new Rect(x + 10f, y + 88f, w - 20f, 20f), "[5] Crystal Rifle " + (Owns(WeaponType.CrystalRifle) ? "OK" : "LOCK"));
+            GUI.Label(new Rect(x + 10f, y + 108f, w - 20f, 20f), "[6] Furnace Cannon " + (Owns(WeaponType.FurnaceCannon) ? "OK" : "LOCK"));
+            if (Time.unscaledTime < notificationUntil)
+                GUI.Label(new Rect(x + 10f, y + 133f, w - 20f, 20f), notification);
+        }
     }
 
 #if UNITY_EDITOR

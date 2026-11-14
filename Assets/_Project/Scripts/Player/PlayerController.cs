@@ -66,12 +66,26 @@ public class PlayerController : MonoBehaviour
     SpriteRenderer playerSprite;
     PlayerStats stats;
 
+    [Header("Collision footprint in world units")]
+    [Range(0.4f, 0.8f)] public float collisionFootprint = 0.65f;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         cam = Camera.main;
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
+        // Scene instances override the prefab scale. Convert from world units
+        // so both the prefab and the existing LevelScene fit one-unit passages.
+        var bodyCollider = GetComponent<BoxCollider2D>();
+        if (bodyCollider != null && !bodyCollider.isTrigger)
+        {
+            Vector3 scale = transform.lossyScale;
+            float footprint = Mathf.Clamp(collisionFootprint, 0.4f, 0.8f);
+            bodyCollider.size = new Vector2(footprint / Mathf.Max(0.001f, Mathf.Abs(scale.x)),
+                footprint / Mathf.Max(0.001f, Mathf.Abs(scale.y)));
+            bodyCollider.offset = Vector2.zero;
+        }
         // U rychleho dashu pomaha zabranit prechodu cez tenke kolidery.
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         playerSprite = GetComponentInChildren<SpriteRenderer>();
@@ -244,29 +258,33 @@ public class PlayerController : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showDashCooldownHUD || !isActiveAndEnabled || (stats != null && stats.IsDead))
-            return;
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
+        {
+            if (!showDashCooldownHUD || !isActiveAndEnabled || (stats != null && stats.IsDead))
+                return;
 
-        const float width = 180f;
-        float x = Mathf.Max(8f, Screen.width - width - 12f);
-        float y = Mathf.Max(8f, Screen.height - 76f);
-        GUI.Box(new Rect(x, y, width, 64f), "DASH [SPACE]");
+            const float width = 180f;
+            float x = Mathf.Max(8f, RefactoryUILayout.Width - width - 12f);
+            float y = Mathf.Max(8f, RefactoryUILayout.Height - 76f);
+            GUI.Box(new Rect(x, y, width, 64f), "DASH [SPACE]");
 
-        float remaining = DashCooldownRemaining;
-        GUI.Label(new Rect(x + 12f, y + 23f, width - 24f, 20f),
-            remaining <= 0f ? "READY" : "Cooldown: " + remaining.ToString("0.0") + " s");
+            float remaining = DashCooldownRemaining;
+            GUI.Label(new Rect(x + 12f, y + 23f, width - 24f, 20f),
+                remaining <= 0f ? "READY" : "Cooldown: " + remaining.ToString("0.0") + " s");
 
-        GUI.Box(new Rect(x + 12f, y + 46f, width - 24f, 9f), GUIContent.none);
-        float progress = remaining <= 0f
-            ? 1f
-            : 1f - Mathf.Clamp01(remaining / Mathf.Max(0.01f, lastUsedDashCooldown));
-        Color oldColor = GUI.color;
-        GUI.color = remaining <= 0f
-            ? new Color(0.3f, 0.9f, 0.7f, 0.95f)
-            : new Color(0.65f, 0.75f, 1f, 0.95f);
-        GUI.DrawTexture(new Rect(x + 13f, y + 47f, (width - 26f) * progress, 7f),
-            Texture2D.whiteTexture);
-        GUI.color = oldColor;
+            GUI.Box(new Rect(x + 12f, y + 46f, width - 24f, 9f), GUIContent.none);
+            float progress = remaining <= 0f
+                ? 1f
+                : 1f - Mathf.Clamp01(remaining / Mathf.Max(0.01f, lastUsedDashCooldown));
+            Color oldColor = GUI.color;
+            GUI.color = remaining <= 0f
+                ? new Color(0.3f, 0.9f, 0.7f, 0.95f)
+                : new Color(0.65f, 0.75f, 1f, 0.95f);
+            GUI.DrawTexture(new Rect(x + 13f, y + 47f, (width - 26f) * progress, 7f),
+                Texture2D.whiteTexture);
+            GUI.color = oldColor;
+        }
     }
 
     void HandleAttack()

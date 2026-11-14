@@ -10,11 +10,17 @@ public class FactoryWeaponForge : MonoBehaviour
     public CraftingSystem crafting;
 
     bool showMenu;
+    Vector2 scroll;
     readonly string[] weaponRecipes = {
         "factory_scrap_shotgun_recipe",
         "factory_crystal_rifle_recipe",
         "factory_furnace_cannon_recipe"
     };
+
+    void OnEnable()
+    {
+        RefactoryUILayout.RegisterModal(this, () => showMenu);
+    }
 
     void Start()
     {
@@ -28,6 +34,7 @@ public class FactoryWeaponForge : MonoBehaviour
 
     void Update()
     {
+        if (!RefactoryUILayout.CanDraw(this)) return;
         if (player == null || crafting == null) return;
         bool near = Vector2.Distance(transform.position, player.position) <= interactionRange;
         if (!near) { showMenu = false; return; }
@@ -37,41 +44,52 @@ public class FactoryWeaponForge : MonoBehaviour
 
     void OnGUI()
     {
-        if (player == null || crafting == null || crafting.inventory == null) return;
-        if (Vector2.Distance(transform.position, player.position) > interactionRange) return;
-
-        if (!showMenu)
+        if (!RefactoryUILayout.CanDraw(this)) return;
+        using (RefactoryUILayout.Begin(this))
         {
-            GUI.Box(new Rect(Mathf.Max(10f, Screen.width - 310f), 200f, 285f, 35f),
-                "[F] Weapon Forge - craft weapons");
-            return;
-        }
+            if (player == null || crafting == null || crafting.inventory == null) return;
+            if (Vector2.Distance(transform.position, player.position) > interactionRange) return;
 
-        float width = Mathf.Min(390f, Screen.width - 20f);
-        float h = Mathf.Min(420f, Screen.height - 30f);
-        Rect area = new Rect(Mathf.Max(10f, Screen.width - width - 10f), 30f, width, h);
-        GUI.Box(area, "WEAPON FORGE  [F] close");
-        GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 30f, area.width - 24f, area.height - 42f));
-        foreach (string id in weaponRecipes)
-        {
-            CraftingRecipe recipe = crafting.recipes.Find(r => r != null && r.id == id);
-            if (recipe == null)
+            if (!showMenu)
             {
-                GUILayout.Label("Missing recipe: " + id);
-                continue;
+                GUI.Box(new Rect((RefactoryUILayout.Width - 320f) * 0.5f, 350f, 320f, 35f),
+                    "[F] Factory - vyskum prototypov");
+                return;
             }
-            GUILayout.BeginVertical(GUI.skin.box);
-            GUILayout.Label(recipe.name);
-            foreach (RecipeIngredient ingredient in recipe.ingredients)
-                if (ingredient != null)
-                    GUILayout.Label(ingredient.itemId + ": " + crafting.inventory.GetItemCount(ingredient.itemId) + "/" + ingredient.amount);
-            bool canCraft = crafting.CanCraft(recipe);
-            GUI.enabled = canCraft;
-            if (GUILayout.Button(canCraft ? "CRAFT" : "Missing materials", GUILayout.Height(26f)))
-                crafting.Craft(recipe);
-            GUI.enabled = true;
-            GUILayout.EndVertical();
+
+            float width = Mathf.Min(390f, RefactoryUILayout.Width - 20f);
+            float h = Mathf.Min(420f, RefactoryUILayout.Height - 30f);
+            Rect area = RefactoryUILayout.Centered(width, h);
+            GUI.Box(area, "VYSKUM PROTOTYPOV  [F] zavriet");
+            GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 30f, area.width - 24f, area.height - 42f));
+            GUILayout.Label("Vyrob suciastky v strojoch a odomkni plan.\nTerminal v dungeone vyda zbran na jednu vypravu.");
+            scroll = GUILayout.BeginScrollView(scroll);
+            foreach (string id in weaponRecipes)
+            {
+                CraftingRecipe recipe = crafting.recipes.Find(r => r != null && r.id == id);
+                if (recipe == null)
+                {
+                    GUILayout.Label("Missing recipe: " + id);
+                    continue;
+                }
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(recipe.name);
+                foreach (RecipeIngredient ingredient in recipe.ingredients)
+                    if (ingredient != null)
+                        GUILayout.Label(ingredient.itemId + ": " + crafting.inventory.GetItemCount(ingredient.itemId) + "/" + ingredient.amount);
+                FactoryPrototypeResearch.TryType(recipe.resultItemId, out var type);
+                GUILayout.Label(type == FactoryWeapons.WeaponType.ScrapShotgun ? "Terminaly: zelena / zlta - brokovnica"
+                    : type == FactoryWeapons.WeaponType.CrystalRifle ? "Terminaly: modra / fialova - puska" : "Terminaly: oranzova / cervena - delo");
+                bool unlocked = FactoryPrototypeResearch.IsUnlocked(type);
+                bool canCraft = !unlocked && crafting.CanCraft(recipe);
+                GUI.enabled = canCraft;
+                if (GUILayout.Button(unlocked ? "PLAN ODOMKNUTY" : canCraft ? "VYSKUMAT PROTOTYP" : "Chybaju suroviny", GUILayout.Height(26f)))
+                    crafting.ResearchPrototype(recipe);
+                GUI.enabled = true;
+                GUILayout.EndVertical();
+            }
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
         }
-        GUILayout.EndArea();
     }
 }
