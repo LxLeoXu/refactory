@@ -18,6 +18,8 @@ public class PlayerItemUse : MonoBehaviour
     [Range(0f, 0.8f)]
     public float maxArmorReduction = 0.5f;
 
+    [Min(1)] public int maxWeaponUpgrades = 5;
+    public int WeaponUpgradeLevel { get; private set; }
     private Inventory inventory;
     private PlayerStats stats;
     private PlayerController controller;
@@ -31,7 +33,7 @@ public class PlayerItemUse : MonoBehaviour
 
     void Update()
     {
-        if (stats.IsDead || Keyboard.current == null)
+        if (!RefactoryUILayout.CanDraw(this) || stats.IsDead || Keyboard.current == null)
             return;
 
         // 1 - Health Potion
@@ -53,62 +55,31 @@ public class PlayerItemUse : MonoBehaviour
         }
     }
 
-    void UseHealthPotion()
+    public bool UseHealthPotion()
     {
-        // Nepouzivaj potion pri plnom HP
-        if (stats.Health >= stats.maxHealth)
-            return;
-
-        if (!inventory.RemoveItem("health_potion", 1))
-        {
-            Debug.Log("Nemas Health Potion!");
-            return;
-        }
-
-        stats.Heal(potionHeal);
-
-        Debug.Log("Pouzity Health Potion! +30 HP");
+        if(stats.IsDead || !RefactoryUILayout.CanDraw(this))return false;
+        if(stats.Health>=stats.maxHealth){GameplayFeedback.Show("Zdravie je plne");return false;}
+        if(!inventory.RemoveItem("health_potion",1)){GameplayFeedback.Show("Nemas liecivy elixir");return false;}
+        stats.Heal(potionHeal);GameplayFeedback.Show("Obnovene zdravie: +"+potionHeal);return true;
     }
-
-    void UseWeaponUpgrade()
+    public bool UseWeaponUpgrade()
     {
-        if (!inventory.RemoveItem("weapon_upgrade", 1))
-        {
-            Debug.Log("Nemas Weapon Upgrade!");
-            return;
-        }
-
-        controller.projectileDamage += weaponDamageBonus;
-
-        Debug.Log(
-            "Weapon upgraded! Damage: " +
-            controller.projectileDamage
-        );
+        if(stats.IsDead || !RefactoryUILayout.CanDraw(this))return false;
+        if(WeaponUpgradeLevel>=maxWeaponUpgrades){GameplayFeedback.Show("Zbran je maximalne vylepsena");return false;}
+        if(!inventory.RemoveItem("weapon_upgrade",1)){GameplayFeedback.Show("Chyba vylepsenie zbrane");return false;}
+        WeaponUpgradeLevel++;controller.projectileDamage+=weaponDamageBonus;
+        GameplayFeedback.Show("Zbran +"+weaponDamageBonus+" DMG ("+WeaponUpgradeLevel+"/"+maxWeaponUpgrades+")");return true;
     }
-
-    void UseArmorUpgrade()
+    public bool UseArmorUpgrade()
     {
-        if (stats.armorReduction >= maxArmorReduction)
-        {
-            Debug.Log("Armor je uz maximalne vylepseny!");
-            return;
-        }
-
-        if (!inventory.RemoveItem("armor_upgrade", 1))
-        {
-            Debug.Log("Nemas Armor Upgrade!");
-            return;
-        }
-
-        stats.armorReduction = Mathf.Min(
-            maxArmorReduction,
-            stats.armorReduction + armorBonus
-        );
-
-        Debug.Log(
-            "Armor upgraded! Protection: " +
-            (stats.armorReduction * 100f) + "%"
-        );
+        if(stats.IsDead || !RefactoryUILayout.CanDraw(this))return false;
+        var buffs=GetComponent<PlayerBuffs>();
+        float temporary=buffs!=null ? buffs.ShieldContribution : 0f;
+        float baseArmor=Mathf.Max(0,stats.armorReduction-temporary);
+        if(baseArmor>=maxArmorReduction-.0001f){GameplayFeedback.Show("Pancier je maximalne vylepseny");return false;}
+        if(!inventory.RemoveItem("armor_upgrade",1)){GameplayFeedback.Show("Chyba vylepsenie panciera");return false;}
+        stats.armorReduction+=Mathf.Min(armorBonus,maxArmorReduction-baseArmor);
+        GameplayFeedback.Show("Pancier: "+Mathf.RoundToInt((stats.armorReduction-temporary)*100)+" %");return true;
     }
 
     void OnGUI()

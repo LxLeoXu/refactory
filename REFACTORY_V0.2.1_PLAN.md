@@ -1,0 +1,1 @@
+Inspection: preserve Input System player, JSON IDs/recipes, factories, rooms/generator, boss controllers, music and prefab GUIDs. Extend inventory transactions, loot/progression, UI feedback and lifecycle. Validate in compile and real Play Mode. Existing uncommitted work backed up in outputs/before-v021.zip.

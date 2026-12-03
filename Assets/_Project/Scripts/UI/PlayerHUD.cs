@@ -7,7 +7,7 @@ public class PlayerHUD : MonoBehaviour
     public Slider healthBar;
     public Slider hungerBar;
 
-    void Start()
+    void OnEnable()
     {
         if (stats == null)
         {
@@ -28,7 +28,12 @@ public class PlayerHUD : MonoBehaviour
         UpdateHunger(stats.Hunger, stats.maxHunger);
     }
 
-    void OnDestroy()
+    void Start()
+    {
+        if (stats != null) { UpdateHealth(stats.Health, stats.maxHealth); UpdateHunger(stats.Hunger, stats.maxHunger); }
+    }
+
+    void OnDisable()
     {
         if (stats == null) return;
         stats.OnHealthChanged -= UpdateHealth;

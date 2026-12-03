@@ -35,6 +35,8 @@ public class PlayerBuffs : MonoBehaviour
     PlayerController controller;
     PlayerStats stats;
 
+    public float ShieldContribution => active.TryGetValue(PlayerBuffType.Shield,out var buff) ? buff.appliedAmount : 0f;
+
     void Awake()
     {
         controller = GetComponent<PlayerController>();
@@ -153,7 +155,7 @@ public class PlayerBuffs : MonoBehaviour
             if (!showBuffs || active.Count == 0) return;
             float width = 225f;
             float x = 10f;
-            float y = 140f;
+            float y = 160f;
             GUI.Box(new Rect(x, y, width, 27f + active.Count * 23f), "ACTIVE BUFFS");
             int line = 0;
             foreach (var entry in active)

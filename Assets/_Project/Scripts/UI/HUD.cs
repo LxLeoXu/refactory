@@ -1,141 +1,106 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Game jam HUD: no Canvas, TextMeshPro or scene setup required.
-// Attach to any active GameObject in the scene (e.g. GameManager).
 public class HUD : MonoBehaviour
 {
-    [Header("References (optional - found automatically)")]
     public PlayerStats playerStats;
     public Inventory inventory;
-
-    [Header("Appearance")]
     public bool inventoryVisible = true;
     public float uiScale = 1f;
-
-    Vector2 inventoryScroll;
-    Texture2D pixel;
-    GUIStyle headingStyle;
-    GUIStyle textStyle;
-    GUIStyle hintStyle;
-
+    static HUD active;
+    Vector2 scroll;
+    int selected;
+    GUIStyle heading, text, detail;
+    Rect InventoryRect => new Rect(RefactoryUILayout.Width-312,12,300,Mathf.Min(460,RefactoryUILayout.Height-300));
+    public static bool PointerOverInventory
+    {
+        get
+        {
+            if(active==null || !active.isActiveAndEnabled || !active.inventoryVisible || Mouse.current==null)return false;
+            var pos=Mouse.current.position.ReadValue();pos.y=Screen.height-pos.y;pos/=RefactoryUILayout.Scale;
+            return active.InventoryRect.Contains(pos);
+        }
+    }
     void Awake()
     {
-        if (playerStats == null || inventory == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null)
-            {
-                if (playerStats == null) playerStats = player.GetComponent<PlayerStats>();
-                if (inventory == null) inventory = player.GetComponent<Inventory>();
-            }
-        }
-
-        pixel = new Texture2D(1, 1);
-        pixel.SetPixel(0, 0, Color.white);
-        pixel.Apply();
+        active=this;
+        var player=GameObject.FindGameObjectWithTag("Player");
+        if(player!=null){if(playerStats==null)playerStats=player.GetComponent<PlayerStats>();if(inventory==null)inventory=player.GetComponent<Inventory>();}
     }
-
+    void OnDestroy(){if(active==this)active=null;}
     void Update()
     {
-        RefactoryUILayout.UserScale = uiScale;
-        // Compatible with New Input System. Tab toggles the inventory panel.
-        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
-            inventoryVisible = !inventoryVisible;
+        RefactoryUILayout.UserScale=uiScale;
+        if(RefactoryUILayout.CanDraw(this) && Keyboard.current!=null && Keyboard.current.tabKey.wasPressedThisFrame) inventoryVisible=!inventoryVisible;
     }
-
     void OnGUI()
     {
-        if (!RefactoryUILayout.CanDraw(this)) return;
-        using (RefactoryUILayout.Begin(this))
+        if(!RefactoryUILayout.CanDraw(this))return;
+        using(RefactoryUILayout.Begin(this))
         {
-            if (pixel == null) return;
-            if (headingStyle == null)
+            if(heading==null)
             {
-                headingStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-                headingStyle.normal.textColor = Color.white;
-                textStyle = new GUIStyle(GUI.skin.label) { fontSize = 14 };
-                textStyle.normal.textColor = Color.white;
-                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 12 };
-                hintStyle.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
+                heading=new GUIStyle(GUI.skin.label){fontSize=18,fontStyle=FontStyle.Bold};
+                text=new GUIStyle(GUI.skin.label){fontSize=14};
+                detail=new GUIStyle(text){wordWrap=true};
             }
-
-            float screenWidth = RefactoryUILayout.Width;
-
-            DrawPanel(new Rect(12, 12, 276, 116));
-            GUI.Label(new Rect(24, 18, 250, 25), "PLAYER", headingStyle);
-            if (playerStats != null)
+            Panel(new Rect(12,12,276,140));GUI.Label(new Rect(24,18,250,25),"HRAC",heading);
+            if(playerStats!=null)
             {
-                DrawBar(new Rect(24, 50, 250, 23), "HP", playerStats.Health,
-                    playerStats.maxHealth, new Color(0.86f, 0.22f, 0.23f));
-                DrawBar(new Rect(24, 82, 250, 23), "HLAD", playerStats.Hunger,
-                    playerStats.maxHunger, new Color(0.88f, 0.64f, 0.18f));
+                bool low=playerStats.Health<=playerStats.maxHealth*.25f;
+                Bar(new Rect(24,48,250,23),low?"NIZKE HP":"HP",playerStats.Health,playerStats.maxHealth,new Color(.85f,.22f,.23f));
+                Bar(new Rect(24,78,250,23),playerStats.Hunger<=20?"HLAD - DOPLN JEDLO":"JEDLO",playerStats.Hunger,playerStats.maxHunger,new Color(.88f,.64f,.18f));
+                GUI.Label(new Rect(24,112,250,24),"PANCIER: "+Mathf.RoundToInt(playerStats.armorReduction*100)+" % ochrany",text);
             }
+            var rect=InventoryRect;
+            if(!inventoryVisible){GUI.Box(new Rect(rect.x,12,300,30),"[TAB] Inventar");}
             else
             {
-                GUI.Label(new Rect(24, 53, 250, 45), "PlayerStats sa nenasiel!", textStyle);
-            }
-
-            float x = Mathf.Max(12f, screenWidth - 240f);
-            if (inventoryVisible)
-            {
-                int count = inventory != null ? inventory.items.Count : 0;
-                float panelHeight = Mathf.Clamp(78f + count * 26f, 112f, 380f);
-                DrawPanel(new Rect(x, 12, 228, panelHeight));
-                GUI.Label(new Rect(x + 12, 18, 206, 25), "INVENTAR", headingStyle);
-                GUI.Label(new Rect(x + 12, 43, 206, 20), "TAB - skryt", hintStyle);
-
-                if (inventory == null)
-                    GUI.Label(new Rect(x + 12, 68, 206, 42), "Inventory sa nenasiel!", textStyle);
-                else if (count == 0)
-                    GUI.Label(new Rect(x + 12, 70, 206, 28), "Inventar je prazdny.", textStyle);
-                else
+                Panel(rect);GUI.Label(new Rect(rect.x+12,rect.y+6,276,24),"INVENTAR [TAB]",heading);
+                GUI.Label(new Rect(rect.x+12,rect.y+33,276,24),inventory!=null?"Sloty: "+inventory.UsedSlots+" / "+inventory.capacity:"Inventar nedostupny",text);
+                if(inventory!=null)
                 {
-                    Rect viewport = new Rect(x + 12, 70, 206, panelHeight - 66);
-                    inventoryScroll = GUI.BeginScrollView(viewport, inventoryScroll,
-                        new Rect(0, 0, 186, count * 26f));
-                    for (int i = 0; i < count; i++)
+                    int count=inventory.items.Count;
+                    float listHeight=Mathf.Max(60,rect.height-190);
+                    scroll=GUI.BeginScrollView(new Rect(rect.x+10,rect.y+62,280,listHeight),scroll,new Rect(0,0,258,Mathf.Max(listHeight,count*28)));
+                    for(int i=0;i<count;i++)
                     {
-                        var item = inventory.items[i];
-                        if (item == null || item.amount <= 0) continue;
-                        GUI.Label(new Rect(0, i * 26f, 186, 24),
-                            item.itemId + "  x" + item.amount, textStyle);
+                        var item=inventory.items[i];if(item==null)continue;
+                        var data=ItemDatabase.Find(item.itemId);Color saved=GUI.contentColor;
+                        GUI.contentColor=ItemDatabase.RarityColor(data?.rarity??ItemRarity.Common);
+                        if(GUI.Button(new Rect(0,i*28,258,26),(selected==i?"> ":"")+ItemDatabase.DisplayName(item.itemId)+"  "+item.amount+"/"+ItemDatabase.StackLimit(item.itemId)))selected=i;
+                        GUI.contentColor=saved;
                     }
                     GUI.EndScrollView();
+                    selected=Mathf.Clamp(selected,0,Mathf.Max(0,count-1));
+                    if(count>0)
+                    {
+                        var item=inventory.items[selected];var data=ItemDatabase.Find(item.itemId);
+                        float y=rect.y+68+listHeight;
+                        GUI.Label(new Rect(rect.x+12,y,276,25),ItemDatabase.DisplayName(item.itemId),text);
+                        GUI.Label(new Rect(rect.x+12,y+25,276,22),(data?.type??"Item")+" / "+(data?.rarity??ItemRarity.Common),text);
+                        GUI.Label(new Rect(rect.x+12,y+50,276,65),data?.description??"Predmet kompatibilny s povodnym inventarom.",detail);
+                    }
+                    else GUI.Label(new Rect(rect.x+12,rect.y+70,276,25),"Batoh je prazdny.",text);
                 }
             }
-            else
+            int line=0;
+            foreach(var notice in GameplayFeedback.Notices)
             {
-                DrawPanel(new Rect(x, 12, 228, 32));
-                GUI.Label(new Rect(x + 12, 18, 206, 22), "TAB - otvorit inventar", hintStyle);
+                if(notice.until<Time.unscaledTime)continue;
+                float width=Mathf.Min(530,RefactoryUILayout.Width-660);
+                GUI.Box(new Rect((RefactoryUILayout.Width-width)*.5f,88+line*34,width,30),notice.text);line++;
             }
-
         }
     }
-
-    void DrawPanel(Rect rect)
+    static void Panel(Rect r)
     {
-        Color saved = GUI.color;
-        GUI.color = new Color(0.06f, 0.08f, 0.12f, 0.88f);
-        GUI.DrawTexture(rect, pixel);
-        GUI.color = saved;
+        Color c=GUI.color;GUI.color=new Color(.05f,.07f,.11f,.94f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=c;
     }
-
-    void DrawBar(Rect rect, string label, float value, float maximum, Color fillColor)
+    void Bar(Rect r,string label,float value,float max,Color tint)
     {
-        Color saved = GUI.color;
-        GUI.color = new Color(0.23f, 0.23f, 0.25f, 1f);
-        GUI.DrawTexture(rect, pixel);
-        GUI.color = fillColor;
-        GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width *
-            Mathf.Clamp01(maximum > 0 ? value / maximum : 0f), rect.height), pixel);
-        GUI.color = saved;
-        GUI.Label(new Rect(rect.x + 6, rect.y + 1, rect.width - 12, rect.height),
-            label + ": " + Mathf.CeilToInt(value) + " / " + Mathf.CeilToInt(maximum), textStyle);
-    }
-
-    void OnDestroy()
-    {
-        if (pixel != null) Destroy(pixel);
+        Color c=GUI.color;GUI.color=new Color(.2f,.22f,.25f);GUI.DrawTexture(r,Texture2D.whiteTexture);
+        GUI.color=tint;GUI.DrawTexture(new Rect(r.x,r.y,r.width*Mathf.Clamp01(value/Mathf.Max(1,max)),r.height),Texture2D.whiteTexture);GUI.color=c;
+        GUI.Label(new Rect(r.x+5,r.y,r.width-10,r.height),label+": "+Mathf.CeilToInt(value)+" / "+Mathf.CeilToInt(max),text);
     }
 }

@@ -76,14 +76,14 @@ public class FactoryWeaponForge : MonoBehaviour
                 GUILayout.Label(recipe.name);
                 foreach (RecipeIngredient ingredient in recipe.ingredients)
                     if (ingredient != null)
-                        GUILayout.Label(ingredient.itemId + ": " + crafting.inventory.GetItemCount(ingredient.itemId) + "/" + ingredient.amount);
+                        GUILayout.Label(ItemDatabase.DisplayName(ingredient.itemId) + ": " + crafting.inventory.GetItemCount(ingredient.itemId) + "/" + ingredient.amount);
                 FactoryPrototypeResearch.TryType(recipe.resultItemId, out var type);
                 GUILayout.Label(type == FactoryWeapons.WeaponType.ScrapShotgun ? "Terminaly: zelena / zlta - brokovnica"
                     : type == FactoryWeapons.WeaponType.CrystalRifle ? "Terminaly: modra / fialova - puska" : "Terminaly: oranzova / cervena - delo");
                 bool unlocked = FactoryPrototypeResearch.IsUnlocked(type);
-                bool canCraft = !unlocked && crafting.CanCraft(recipe);
+                bool canCraft = !unlocked && crafting.GetBlockReason(recipe,true)==null;
                 GUI.enabled = canCraft;
-                if (GUILayout.Button(unlocked ? "PLAN ODOMKNUTY" : canCraft ? "VYSKUMAT PROTOTYP" : "Chybaju suroviny", GUILayout.Height(26f)))
+                if (GUILayout.Button(unlocked ? "PLAN ODOMKNUTY" : canCraft ? "VYSKUMAT PROTOTYP" : crafting.GetBlockReason(recipe,true), GUILayout.Height(26f)))
                     crafting.ResearchPrototype(recipe);
                 GUI.enabled = true;
                 GUILayout.EndVertical();

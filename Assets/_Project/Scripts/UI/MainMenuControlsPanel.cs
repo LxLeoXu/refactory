@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using System.Collections.Generic;
 
 // Unity 6.3 / New Input System
 // Pridaj na prazdny GameObject v MAIN MENU scene.
@@ -7,8 +9,8 @@ using UnityEngine.InputSystem;
 public class MainMenuControlsPanel : MonoBehaviour
 {
     [Header("Tlacidlo v hlavnom menu (0 az 1)")]
-    [Range(0f, 1f)] public float buttonX = 0.44f;
-    [Range(0f, 1f)] public float buttonY = 0.61f;
+    [Range(0f, 1f)] public float buttonX = 0.426f;
+    [Range(0f, 1f)] public float buttonY = 0.78f;
     public string buttonText = "Controls";
     public bool showMenuButton = true;
 
@@ -16,6 +18,7 @@ public class MainMenuControlsPanel : MonoBehaviour
     public bool openAtStart = false;
 
     bool isOpen;
+    readonly List<GraphicRaycaster> blockedRaycasters = new List<GraphicRaycaster>();
     GUIStyle titleStyle;
     GUIStyle headingStyle;
     GUIStyle keyStyle;
@@ -28,7 +31,7 @@ public class MainMenuControlsPanel : MonoBehaviour
 
     void Start()
     {
-        isOpen = openAtStart;
+        SetOpen(openAtStart);
     }
 
     void Update()
@@ -36,14 +39,32 @@ public class MainMenuControlsPanel : MonoBehaviour
         if (isOpen && Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            isOpen = false;
+            SetOpen(false);
         }
     }
 
     // Ak mas vlastne tlacidlo v Canvase, pripoj mu tuto public metodu cez OnClick.
-    public void OpenControls()  { isOpen = true; }
-    public void CloseControls() { isOpen = false; }
-    public void ToggleControls() { isOpen = !isOpen; }
+    public void OpenControls()  { SetOpen(true); }
+    public void CloseControls() { SetOpen(false); }
+    public void ToggleControls() { SetOpen(!isOpen); }
+
+    void SetOpen(bool open)
+    {
+        if (isOpen == open) return;
+        isOpen = open;
+        if (open)
+        {
+            foreach (var raycaster in FindObjectsByType<GraphicRaycaster>(FindObjectsSortMode.None))
+                if (raycaster.gameObject.scene == gameObject.scene && raycaster.enabled)
+                { blockedRaycasters.Add(raycaster); raycaster.enabled = false; }
+        }
+        else
+        {
+            foreach (var raycaster in blockedRaycasters) if (raycaster != null) raycaster.enabled = true;
+            blockedRaycasters.Clear();
+        }
+    }
+    void OnDisable() { SetOpen(false); }
 
     void OnGUI()
     {
@@ -68,7 +89,7 @@ public class MainMenuControlsPanel : MonoBehaviour
                                     buttonY * DesignHeight,
                                     142f, 40f), buttonText, buttonStyle))
             {
-                isOpen = true;
+                SetOpen(true);
             }
         }
 
@@ -87,7 +108,7 @@ public class MainMenuControlsPanel : MonoBehaviour
             if (GUI.Button(new Rect(747f, 54f, 105f, 37f),
                 "CLOSE  X", buttonStyle))
             {
-                isOpen = false;
+                SetOpen(false);
             }
 
             DrawRect(new Rect(104f, 105f, 752f, 2f),

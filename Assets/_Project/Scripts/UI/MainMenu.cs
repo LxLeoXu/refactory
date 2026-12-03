@@ -21,13 +21,16 @@ public class MainMenu : MonoBehaviour
         // Načítame uloženú hlasitosť (ak neexistuje, predvolená je 1.0)
         if (volumeSlider != null)
         {
-            volumeSlider.value = PlayerPrefs.GetFloat("MusicVolume", 1.0f);
+            volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MusicVolume", 1.0f));
             volumeSlider.onValueChanged.AddListener(SetVolume);
         }
     }
 
+    void OnDestroy() { if (volumeSlider != null) volumeSlider.onValueChanged.RemoveListener(SetVolume); }
+
     public void LoadGameScene(string sceneName)
     {
+        if (!Application.CanStreamedLevelBeLoaded(sceneName)) { Debug.LogError("Scene is not in build settings: " + sceneName); return; }
         Time.timeScale = 1f; 
         SceneManager.LoadScene(sceneName); 
     }

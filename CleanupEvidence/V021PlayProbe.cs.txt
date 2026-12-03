@@ -1,0 +1,110 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[InitializeOnLoad]
+public static class V021PlayProbe
+{
+    static int stage, checks; static double next; static bool background; static GameObject fixture;
+    static RunManager run; static Inventory bag; static FactoryMachine machine; static Inventory testBag;
+    static LootChest chest; static ItemPickup pickup; static Room trapRoom,bossRoom;
+    static readonly List<string> errors=new List<string>();
+    static V021PlayProbe(){EditorApplication.update+=Tick;Application.logMessageReceived+=Log;}
+    static void Log(string text,string trace,LogType type){if(File.Exists("V021PlayProbe.request") && (type==LogType.Exception || type==LogType.Error))errors.Add(text);}
+    static void Check(bool condition,string message){checks++;if(!condition)throw new Exception(message);}
+    static void Delay(int value,float seconds){stage=value;next=Time.realtimeSinceStartupAsDouble+seconds;}
+    static void Warp(Vector3 pos){run.player.position=pos;run.player.GetComponent<Rigidbody2D>().position=pos;Physics2D.SyncTransforms();}
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("V021PlayProbe.request") || Time.realtimeSinceStartupAsDouble<next)return;
+        try
+        {
+            if(stage==0)
+            {
+                background=Application.runInBackground;Application.runInBackground=true;
+                run=UnityEngine.Object.FindFirstObjectByType<RunManager>();Check(run!=null,"RunManager absent");bag=run.inventory;
+                fixture=new GameObject("V021TestFixture");testBag=fixture.AddComponent<Inventory>();testBag.capacity=2;
+                Check(testBag.TryAddItem("iron",120)==100 && testBag.items.Count==2,"Stack split/capacity failure");
+                Check(testBag.RemoveItem("iron",70) && testBag.GetItemCount("iron")==30,"Remove across stacks failed");
+                testBag.items.Add(new Inventory.InventoryItem{itemId="iron",amount=75});testBag.NormalizeStacks();Check(testBag.GetItemCount("iron")==105,"Legacy normalization lost items");
+                testBag.items.Clear();testBag.capacity=1;testBag.AddItem("iron",4);
+                var crafting=fixture.AddComponent<CraftingSystem>();crafting.inventory=testBag;
+                var recipe=new CraftingRecipe{id="duplicate_test",name="Test",resultItemId="metal_plate",resultAmount=1,ingredients=new[]{new RecipeIngredient{itemId="iron",amount=2},new RecipeIngredient{itemId="iron",amount=3}}};
+                Check(!crafting.Craft(recipe) && testBag.GetItemCount("iron")==4,"Duplicate ingredient undercharged");
+                testBag.AddItem("iron",2);Check(!crafting.Craft(recipe) && testBag.GetItemCount("iron")==6,"Full output consumed inputs");
+                testBag.RemoveItem("iron",1);Check(crafting.Craft(recipe) && testBag.GetItemCount("metal_plate")==1 && testBag.GetItemCount("iron")==0,"Atomic craft failed");
+                Check(!RecipeRules.Validate(new CraftingRecipe{id="bad",resultItemId="missing",resultAmount=1,ingredients=recipe.ingredients},out _,out _),"Invalid item accepted");
+                testBag.items.Clear();testBag.AddItem("iron",5);machine=fixture.AddComponent<FactoryMachine>();machine.inventory=testBag;machine.crafting=crafting;machine.productionTime=.1f;machine.StartProduction();
+                Check(machine.IsProducing && testBag.GetItemCount("iron")==0,"Machine cost not consumed");testBag.AddItem("scrap",50);
+                bag.items.Clear();bag.capacity=1;bag.AddItem("iron",49);
+                var go=new GameObject("PartialPickupTest");go.transform.SetParent(fixture.transform);go.transform.position=run.player.position;pickup=go.AddComponent<ItemPickup>();pickup.Setup("iron",4);
+                pickup.SendMessage("OnTriggerEnter2D",run.player.GetComponent<Collider2D>());
+                Check(bag.GetItemCount("iron")==50 && pickup.amount==3,"Partial pickup lost remainder");
+                Delay(1,.5f);return;
+            }
+            if(stage==1)
+            {
+                Check(machine.IsReady,"Production did not finish");machine.CollectItem();Check(machine.IsReady && testBag.GetItemCount("metal_plate")==0,"Full bag discarded output");
+                testBag.RemoveItem("scrap",50);machine.CollectItem();machine.CollectItem();Check(!machine.IsReady && testBag.GetItemCount("metal_plate")==1,"Machine duplicated output");
+                var storage=fixture.AddComponent<BaseStorageChest>();storage.inventory=testBag;storage.storedItems.Add(new BaseStorageChest.StoredStack{itemId="iron",amount=8});
+                Check(storage.Withdraw("iron",8)==0 && storage.GetStoredCount("iron")==8,"Storage lost items on full bag");
+                testBag.items.Clear();Check(storage.Withdraw("iron",8)==8 && testBag.GetItemCount("iron")==8,"Storage transfer failed");
+                bag.RemoveItem("iron",3);pickup.SendMessage("OnTriggerStay2D",run.player.GetComponent<Collider2D>());Check(bag.GetItemCount("iron")==50,"Pickup retry failed");
+                bag.items.Clear();bag.capacity=24;bag.AddItem("health_potion",2);bag.AddItem("weapon_upgrade",6);bag.AddItem("armor_upgrade",6);
+                var use=run.player.GetComponent<PlayerItemUse>();run.playerStats.RespawnInBase();
+                Check(!use.UseHealthPotion() && bag.GetItemCount("health_potion")==2,"Potion wasted at full health");
+                run.playerStats.Heal(-40);Check(use.UseHealthPotion() && run.playerStats.Health==run.playerStats.maxHealth-10,"Potion healing failed");
+                float damage=run.player.GetComponent<PlayerController>().projectileDamage;
+                for(int i=0;i<5;i++)Check(use.UseWeaponUpgrade(),"Weapon upgrade failed");
+                Check(!use.UseWeaponUpgrade() && bag.GetItemCount("weapon_upgrade")==1 && run.player.GetComponent<PlayerController>().projectileDamage==damage+15,"Weapon cap failed");
+                run.playerStats.armorReduction=0;var buffs=run.player.GetComponent<PlayerBuffs>();if(buffs==null)buffs=run.player.gameObject.AddComponent<PlayerBuffs>();buffs.AddBuff(PlayerBuffType.Shield,35);
+                for(int i=0;i<5;i++)Check(use.UseArmorUpgrade(),"Armor upgrade failed");buffs.ClearBuffs();Check(Mathf.Abs(run.playerStats.armorReduction-.5f)<.001f && !use.UseArmorUpgrade(),"Shield removed permanent armor");
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/REFACTORY_Patch011/Prefabs/LootChest_Patch011.prefab");
+                var go=UnityEngine.Object.Instantiate(prefab,run.player.position,Quaternion.identity,fixture.transform);chest=go.GetComponent<LootChest>();chest.SetTier(LootChestTier.Boss);
+                var before=chest.GetComponent<SpriteRenderer>().sprite;chest.Open();int rewards=fixture.GetComponentsInChildren<ItemPickup>().Length;chest.Open();
+                Check(chest.IsOpened && chest.GetComponent<SpriteRenderer>().sprite!=before,"Chest sprite/state failed");
+                Check(fixture.GetComponentsInChildren<ItemPickup>().Length==rewards && rewards>=2,"Chest duplicate opening");
+                Check(fixture.GetComponentsInChildren<ItemPickup>().Any(x=>x.itemId.EndsWith("_upgrade")),"Boss upgrade not guaranteed");
+                var pause=UnityEngine.Object.FindFirstObjectByType<RefactoryPauseMenuV2>();pause.PauseGame();Check(Time.timeScale==0 && !use.UseWeaponUpgrade(),"Pause allowed gameplay input");pause.ResumeGame();Check(Time.timeScale==1,"Pause resume froze game");
+                run.StartRun();Check(run.dungeon.GeneratedRooms.Count>=2,"Dungeon generation failed");
+                trapRoom=run.dungeon.GeneratedRooms.First(r=>r.GetComponent<DungeonRoomExtras>().kind==DungeonRoomKind.Trap);Warp(trapRoom.transform.position);
+                Delay(2,.7f);return;
+            }
+            if(stage==2)
+            {
+                Check(trapRoom.GetComponentsInChildren<Enemy>().Length>=2,"Trap combat regressed");
+                Check(trapRoom.GetComponentInChildren<DungeonRuneStation>()!=null,"Prototype terminal missing");
+                bossRoom=run.dungeon.GeneratedRooms.Single(r=>r.type==RoomType.Boss);Warp(bossRoom.transform.position+Vector3.right*3);Delay(3,.8f);return;
+            }
+            if(stage==3)
+            {
+                var boss=bossRoom.GetComponentInChildren<GJForgeHeartBoss>();Check(boss!=null,"Boss absent");boss.TakeDamage(99999,Vector2.zero);Delay(4,.3f);return;
+            }
+            if(stage==4)
+            {
+                Check(bossRoom.IsCleared && bossRoom.GetComponentInChildren<LootChest>().tier==LootChestTier.Boss,"Boss clear/reward failed");
+                run.FinishRun();Check(!run.IsInDungeon,"Return to base failed");
+                Check(UnityEngine.Object.FindFirstObjectByType<GJGameMusic>()!=null,"Music manager absent");
+                var pause=UnityEngine.Object.FindFirstObjectByType<RefactoryPauseMenuV2>();pause.PauseGame();pause.QuitToMainMenu();Delay(5,1);return;
+            }
+            if(stage==5)
+            {
+                Check(SceneManager.GetActiveScene().name=="MainMenu" && Time.timeScale==1,"Main menu transition failed");
+                foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                    foreach(var component in c.GetComponentsInChildren<Component>(true))Check(component!=null,"Missing Canvas component");
+                SceneManager.LoadScene("LevelScene");Delay(6,1.5f);return;
+            }
+            Check(SceneManager.GetActiveScene().name=="LevelScene" && Time.timeScale==1,"Game reload failed");
+            Check(UnityEngine.Object.FindFirstObjectByType<RunManager>()!=null,"RunManager not recreated");
+            Check(UnityEngine.Object.FindObjectsByType<GJGameMusic>(FindObjectsSortMode.None).Length==1,"Duplicate/missing music after reload");
+            Check(errors.Count==0,"Runtime errors: "+string.Join(" | ",errors));
+            File.WriteAllText("V021_PLAYTEST.txt","PASS: "+checks+" assertions. Stack limits/capacity/legacy migration; duplicate recipe ingredients; atomic crafting; full machine/storage/pickup safety; potion and upgrade caps; temporary shield/permanent armor; chest sprites and no duplicates; guaranteed boss upgrade; dungeon/trap/prototype/boss generation; pause/resume; MainMenu->LevelScene roundtrip; no runtime errors or duplicate music.\n");Finish();Debug.Log("V021 PLAYTEST PASS");
+        }
+        catch(Exception e){File.WriteAllText("V021_PLAYTEST.txt","FAIL stage="+stage+" checks="+checks+" "+e);Finish();Debug.LogException(e);}
+    }
+    static void Finish(){Time.timeScale=1;Application.runInBackground=background;File.Delete("V021PlayProbe.request");if(fixture!=null)UnityEngine.Object.Destroy(fixture);}
+}

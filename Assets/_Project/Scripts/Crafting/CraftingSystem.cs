@@ -47,7 +47,11 @@ public class CraftingSystem : MonoBehaviour
                 Debug.LogError("CraftingSystem: recipes.json has no recipes array.");
                 return;
             }
-            recipes.AddRange(data.recipes);
+            var known = new HashSet<string>();
+            foreach (var existing in recipes) if (existing != null) known.Add(existing.id);
+            foreach (var recipe in data.recipes)
+                if (RecipeRules.Validate(recipe, out _, out var error) && known.Add(recipe.id)) recipes.Add(recipe);
+                else if (error != null) Debug.LogWarning("Skipped recipe: " + recipe?.id + " / " + error);
             Debug.Log("CraftingSystem: Loaded " + recipes.Count + " recipes.");
         }
         catch (Exception ex)
@@ -65,53 +69,30 @@ public class CraftingSystem : MonoBehaviour
         }
     }
 
-    public bool CanCraft(CraftingRecipe recipe)
+    public string GetBlockReason(CraftingRecipe recipe, bool resourcesOnly = false)
     {
-        if (inventory == null || recipe == null || recipe.ingredients == null ||
-            recipe.ingredients.Length == 0 || string.IsNullOrEmpty(recipe.resultItemId) ||
-            recipe.resultAmount <= 0) return false;
-
-        // Aggregate repeated ingredients to avoid under-counting duplicate IDs.
-        Dictionary<string, int> required = new Dictionary<string, int>();
-        foreach (RecipeIngredient ingredient in recipe.ingredients)
-        {
-            if (ingredient == null || string.IsNullOrEmpty(ingredient.itemId) || ingredient.amount <= 0)
-                return false;
-            if (!required.ContainsKey(ingredient.itemId)) required[ingredient.itemId] = 0;
-            required[ingredient.itemId] += ingredient.amount;
-        }
-        foreach (var pair in required)
-            if (!inventory.HasItem(pair.Key, pair.Value)) return false;
-        return true;
+        if(inventory==null)return "Inventar nie je dostupny";
+        if(!RecipeRules.Validate(recipe,out var costs,out var error))return error;
+        foreach(var cost in costs)
+            if(!inventory.HasItem(cost.Key,cost.Value))return "Chyba: "+ItemDatabase.DisplayName(cost.Key)+" ("+inventory.GetItemCount(cost.Key)+"/"+cost.Value+")";
+        return inventory.CanExchange(costs,recipe.resultItemId,resourcesOnly?0:recipe.resultAmount)?null:"Nedostatok miesta v batohu";
     }
-
+    public bool CanCraft(CraftingRecipe recipe) => GetBlockReason(recipe)==null;
     public bool ResearchPrototype(CraftingRecipe recipe)
     {
-        if (recipe == null || !FactoryPrototypeResearch.TryType(recipe.resultItemId, out var type)
-            || FactoryPrototypeResearch.IsUnlocked(type) || !CanCraft(recipe)) return false;
-        var required = new Dictionary<string, int>();
-        foreach (var ingredient in recipe.ingredients)
-        {
-            if (!required.ContainsKey(ingredient.itemId)) required[ingredient.itemId] = 0;
-            required[ingredient.itemId] += ingredient.amount;
-        }
-        foreach (var cost in required) inventory.RemoveItem(cost.Key, cost.Value);
-        FactoryPrototypeResearch.Unlock(type);
-        return true;
+        if(recipe==null || !FactoryPrototypeResearch.TryType(recipe.resultItemId,out var type) || FactoryPrototypeResearch.IsUnlocked(type))return false;
+        string reason=GetBlockReason(recipe,true);
+        if(reason!=null){GameplayFeedback.Show(reason);return false;}
+        RecipeRules.Validate(recipe,out var costs,out _);
+        if(!inventory.TryExchange(costs,null,0))return false;
+        FactoryPrototypeResearch.Unlock(type);GameplayFeedback.Show("Vyskum dokonceny: "+recipe.name);return true;
     }
-
     public bool Craft(CraftingRecipe recipe)
     {
-        if (!CanCraft(recipe)) return false;
-        Dictionary<string, int> required = new Dictionary<string, int>();
-        foreach (RecipeIngredient ingredient in recipe.ingredients)
-        {
-            if (!required.ContainsKey(ingredient.itemId)) required[ingredient.itemId] = 0;
-            required[ingredient.itemId] += ingredient.amount;
-        }
-        foreach (var pair in required) inventory.RemoveItem(pair.Key, pair.Value);
-        inventory.AddItem(recipe.resultItemId, recipe.resultAmount);
-        Debug.Log("Crafted " + recipe.resultItemId + " x" + recipe.resultAmount);
-        return true;
+        string reason=GetBlockReason(recipe);
+        if(reason!=null){GameplayFeedback.Show(reason);return false;}
+        RecipeRules.Validate(recipe,out var costs,out _);
+        if(!inventory.TryExchange(costs,recipe.resultItemId,recipe.resultAmount))return false;
+        GameplayFeedback.Show("Vyrobene: "+ItemDatabase.DisplayName(recipe.resultItemId)+" x"+recipe.resultAmount);return true;
     }
 }

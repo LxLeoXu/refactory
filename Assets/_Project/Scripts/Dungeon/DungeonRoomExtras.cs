@@ -56,8 +56,8 @@ public class DungeonRoomExtras : MonoBehaviour
             case DungeonRoomKind.Treasure: SpawnChest(LootChestTier.Treasure); break;
             case DungeonRoomKind.Rest: SpawnChest(LootChestTier.Rest); break;
             case DungeonRoomKind.Supply: SpawnChest(LootChestTier.Normal); break;
-            case DungeonRoomKind.Elite:
-            case DungeonRoomKind.Boss: SpawnChest(LootChestTier.Elite); break;
+            case DungeonRoomKind.Elite: SpawnChest(LootChestTier.Elite); break;
+            case DungeonRoomKind.Boss: SpawnChest(LootChestTier.Boss); break;
             case DungeonRoomKind.Ambush: SpawnChest(LootChestTier.Normal); break;
             case DungeonRoomKind.Ruins:
             case DungeonRoomKind.Battle:

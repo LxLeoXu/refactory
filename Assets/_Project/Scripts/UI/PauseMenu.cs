@@ -74,7 +74,7 @@ public void QuitToMainMenu()
     Debug.Log("EXIT BUTTON CLICKED!");
 
     Time.timeScale = 1f;
-    SceneManager.LoadScene("MainMenu");
+    SceneManager.LoadScene(mainMenuSceneName);
 }  
 
     private void SetMenuVisibility(bool visible)

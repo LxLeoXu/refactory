@@ -1,0 +1,34 @@
+{
+  "modified": [
+    "Assets/Resources/items.json",
+    "Assets/Scenes/LevelScene.unity",
+    "Assets/Scenes/MainMenu.unity",
+    "Assets/_Project/Scripts/Core/RunManager.cs",
+    "Assets/_Project/Scripts/Crafting/CraftingSystem.cs",
+    "Assets/_Project/Scripts/Crafting/FactoryWeaponForge.cs",
+    "Assets/_Project/Scripts/Crafting/FactoryWeapons.cs",
+    "Assets/_Project/Scripts/Dungeon/DungeonRoomExtras.cs",
+    "Assets/_Project/Scripts/Dungeon/LootChest.cs",
+    "Assets/_Project/Scripts/Dungeon/Room.cs",
+    "Assets/_Project/Scripts/Enemies/Enemy.cs",
+    "Assets/_Project/Scripts/Factory/FactoryMachine.cs",
+    "Assets/_Project/Scripts/Inventory/BaseStorageChest.cs",
+    "Assets/_Project/Scripts/Inventory/Inventory1.cs",
+    "Assets/_Project/Scripts/Inventory/ItemDatabase.cs",
+    "Assets/_Project/Scripts/Inventory/ItemPickup.cs",
+    "Assets/_Project/Scripts/Inventory/PlayerItemUse.cs",
+    "Assets/_Project/Scripts/Player/PlayerBuffs.cs",
+    "Assets/_Project/Scripts/Player/PlayerController.cs",
+    "Assets/_Project/Scripts/UI/CraftingUI.cs",
+    "Assets/_Project/Scripts/UI/HUD.cs",
+    "Assets/_Project/Scripts/UI/MainMenu.cs",
+    "Assets/_Project/Scripts/UI/MainMenuControlsPanel.cs",
+    "Assets/_Project/Scripts/UI/PauseMenu.cs",
+    "Assets/_Project/Scripts/UI/PlayerHUD.cs"
+  ],
+  "new": [
+    "Assets/_Project/Scripts/Crafting/RecipeRules.cs",
+    "Assets/_Project/Scripts/Inventory/ItemDefinition.cs",
+    "Assets/_Project/Scripts/UI/GameplayFeedback.cs"
+  ]
+}

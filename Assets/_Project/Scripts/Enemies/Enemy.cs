@@ -39,6 +39,8 @@ public class Enemy : MonoBehaviour, IDamageable
     SpriteRenderer sprite;
     Color originalColor;
     float health;
+    float hitFlashUntil;
+    bool hitFlashing;
     float nextContactTime;
     float nextShootTime;
     float nextDashTime;
@@ -103,6 +105,13 @@ public class Enemy : MonoBehaviour, IDamageable
                 rb.linearVelocity = direction * moveSpeed;
                 break;
         }
+    }
+
+    void LateUpdate()
+    {
+        if (bossCombat != null || sprite == null) return;
+        if (Time.time < hitFlashUntil) { sprite.color = Color.white; hitFlashing = true; }
+        else if (hitFlashing) { hitFlashing = false; sprite.color = runnerState == RunnerState.Warning ? Color.Lerp(originalColor,Color.red,.65f) : originalColor; }
     }
 
     void MoveRunner(Vector2 direction, float distance)
@@ -215,6 +224,7 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (bossCombat != null) { bossCombat.TakeDamage(damage, hitDirection); return; }
         if (health <= 0f || damage <= 0f) return;
+        hitFlashUntil = Time.time + 0.12f;
         health = Mathf.Max(0f, health - damage);
         if (health > 0f) return;
 

@@ -68,7 +68,7 @@ private float timer;
                 isProducing = false;
                 isReady = true;
 
-                Debug.Log(machineName + ": Production finished!");
+                GameplayFeedback.Show(machineName + ": vyroba hotova");
             }
         }
 
@@ -109,30 +109,7 @@ private float timer;
 
     Dictionary<string, int> GetIngredients(CraftingRecipe recipe)
     {
-        if (recipe == null ||
-            recipe.ingredients == null ||
-            recipe.ingredients.Length == 0 ||
-            string.IsNullOrEmpty(recipe.resultItemId) ||
-            recipe.resultAmount <= 0)
-            return null;
-
-        Dictionary<string, int> costs =
-            new Dictionary<string, int>();
-
-        foreach (RecipeIngredient ingredient in recipe.ingredients)
-        {
-            if (ingredient == null ||
-                string.IsNullOrEmpty(ingredient.itemId) ||
-                ingredient.amount <= 0)
-                return null;
-
-            if (!costs.ContainsKey(ingredient.itemId))
-                costs[ingredient.itemId] = 0;
-
-            costs[ingredient.itemId] += ingredient.amount;
-        }
-
-        return costs;
+        return RecipeRules.Validate(recipe, out var costs, out _) ? costs : null;
     }
 
     bool CanProduce()
@@ -159,18 +136,14 @@ private float timer;
     {
         if (!CanProduce())
         {
-            Debug.Log("Not enough materials!");
+            GameplayFeedback.Show(crafting != null ? crafting.GetBlockReason(GetRecipe(),true) ?? "Stroj je obsadeny" : "Chyba recept");
             return;
         }
 
         CraftingRecipe recipe = GetRecipe();
         var costs = GetIngredients(recipe);
 
-        // Consume ingredients
-        foreach (var cost in costs)
-        {
-            inventory.RemoveItem(cost.Key, cost.Value);
-        }
+        if (!inventory.TryExchange(costs, null, 0)) return;
 
         outputItemId = recipe.resultItemId;
         outputAmount = recipe.resultAmount;
@@ -186,7 +159,11 @@ private float timer;
         if (!isReady || inventory == null)
             return;
 
-        inventory.AddItem(outputItemId, outputAmount);
+        int collected = inventory.TryAddItem(outputItemId, outputAmount);
+        if (collected == 0) { GameplayFeedback.Show("Batoh je plny. Vyrobok zostava v stroji."); return; }
+        outputAmount -= collected;
+        GameplayFeedback.Show("Prevzate: " + ItemDatabase.DisplayName(outputItemId) + " x" + collected);
+        if (outputAmount > 0) return;
 
         Debug.Log(
             "Collected: " + outputItemId + " x" + outputAmount

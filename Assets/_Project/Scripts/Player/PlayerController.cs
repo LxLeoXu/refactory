@@ -151,15 +151,17 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (!RefactoryUILayout.CanDraw(this)) { moveInput = Vector2.zero; rb.linearVelocity = Vector2.zero; return; }
         moveInput = moveAction.ReadValue<Vector2>();
         UpdateAim();
         HandleDash();
         UpdateDashTrail();
-        HandleAttack();
+        if (!HUD.PointerOverInventory) HandleAttack();
     }
 
     void FixedUpdate()
     {
+        if (!RefactoryUILayout.CanDraw(this)) { rb.linearVelocity = Vector2.zero; return; }
         if (isDashing)
             rb.linearVelocity = dashDir * dashSpeed;   // Unity 2022 a staršie: rb.velocity
         else

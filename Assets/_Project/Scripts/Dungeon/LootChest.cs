@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum LootChestTier { Normal, Treasure, Rest, Elite }
+public enum LootChestTier { Normal, Treasure, Rest, Elite, Boss }
 
 // E otvorenie -> 1-3 itemy vypadnu na zem -> zbieranie cez existujuci ItemPickup.
 public class LootChest : MonoBehaviour
@@ -19,6 +19,7 @@ public class LootChest : MonoBehaviour
     public GameObject pickupPrefab;
 
     bool opened;
+    public bool IsOpened => opened;
     Transform player;
     SpriteRenderer spriteRenderer;
 
@@ -39,7 +40,7 @@ public class LootChest : MonoBehaviour
     public void SetTier(LootChestTier newTier)
     {
         tier = newTier;
-        if (tier == LootChestTier.Treasure || tier == LootChestTier.Elite)
+        if (tier == LootChestTier.Treasure || tier == LootChestTier.Elite || tier == LootChestTier.Boss)
         {
             minRewards = 2;
             maxRewards = 3;
@@ -62,7 +63,7 @@ public class LootChest : MonoBehaviour
 
     void Update()
     {
-        if (opened || Keyboard.current == null) return;
+        if (!RefactoryUILayout.CanDraw(this) || opened || Keyboard.current == null) return;
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
@@ -77,13 +78,16 @@ public class LootChest : MonoBehaviour
 
     public void Open()
     {
-        if (opened || (player != null && !CanInteract(player))) return;
+        if (opened || !RefactoryUILayout.CanDraw(this)) return;
+        if (player == null) player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        var stats = player != null ? player.GetComponent<PlayerStats>() : null;
+        if (stats == null || stats.IsDead || !CanInteract(player)) return;
         opened = true;
         UpdateSprite();
         int count = Random.Range(Mathf.Max(1, minRewards), Mathf.Max(minRewards, maxRewards) + 1);
         for (int i = 0; i < count; i++)
         {
-            string id = RollItemId();
+            string id = tier == LootChestTier.Boss && i == 0 ? (Random.value < .5f ? "weapon_upgrade" : "armor_upgrade") : RollItemId();
             int amount = tier == LootChestTier.Treasure ? Random.Range(2, 5) : Random.Range(1, 4);
             if (id == "health_potion" || id.EndsWith("_upgrade")) amount = 1;
             Vector2 direction = new Vector2(
@@ -91,7 +95,7 @@ public class LootChest : MonoBehaviour
                 Mathf.Sin(i * Mathf.PI * 2f / count));
             SpawnPickup(id, amount, (Vector2)transform.position + direction * Mathf.Max(0f, rewardScatterRadius));
         }
-        Debug.Log("Chest opened! Tier: " + tier + ", rolls: " + count);
+        GameplayFeedback.Show(tier == LootChestTier.Boss ? "Boss odmena: garantovane vylepsenie!" : "Truhlica otvorena: " + count + " odmien");
     }
 
     string RollItemId()
@@ -107,6 +111,7 @@ public class LootChest : MonoBehaviour
                 return "weapon_upgrade";
             case LootChestTier.Rest:
                 return value < 80 ? "health_potion" : "crystal";
+            case LootChestTier.Boss:
             case LootChestTier.Elite:
                 if (value < 25) return "crystal";
                 if (value < 50) return "weapon_part";
@@ -123,6 +128,11 @@ public class LootChest : MonoBehaviour
 
     void SpawnPickup(string id, int amount, Vector2 position)
     {
+        // Keep scattered rewards on this side of walls and outside solid props.
+        foreach(var hit in Physics2D.LinecastAll(transform.position, position))
+            if(!hit.collider.isTrigger && !hit.transform.IsChildOf(transform)) { position=transform.position; break; }
+        foreach(var hit in Physics2D.OverlapCircleAll(position,.2f))
+            if(!hit.isTrigger && !hit.transform.IsChildOf(transform) && hit.GetComponentInParent<PlayerStats>()==null) { position=transform.position; break; }
         GameObject go;
         if (pickupPrefab != null)
         {
@@ -184,7 +194,7 @@ public class LootChest : MonoBehaviour
             if (opened || player == null) return;
             if (!CanInteract(player)) return;
             Rect box = new Rect((RefactoryUILayout.Width - 230f) / 2f, RefactoryUILayout.Height - 225f, 230f, 35f);
-            GUI.Box(box, "[E] Otvorit truhlicu");
+            GUI.Box(box, "[E] Truhlica - " + tier);
         }
     }
 }

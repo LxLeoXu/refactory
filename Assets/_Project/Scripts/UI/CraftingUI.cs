@@ -61,13 +61,13 @@ public class CraftingUI : MonoBehaviour
                         {
                             if (ingredient == null) continue;
                             int owned = crafting.inventory.GetItemCount(ingredient.itemId);
-                            GUILayout.Label("  " + ingredient.itemId + ": " + owned + "/" + ingredient.amount);
+                            GUILayout.Label("  " + ItemDatabase.DisplayName(ingredient.itemId) + ": " + owned + "/" + ingredient.amount);
                         }
                     }
-                    GUILayout.Label("Result: " + recipe.resultItemId + " x" + recipe.resultAmount);
+                    GUILayout.Label("Vysledok: " + ItemDatabase.DisplayName(recipe.resultItemId) + " x" + recipe.resultAmount);
                     bool canCraft = crafting.CanCraft(recipe);
                     GUI.enabled = canCraft;
-                    if (GUILayout.Button(canCraft ? "CRAFT" : "Missing materials", GUILayout.Height(30)))
+                    if (GUILayout.Button(canCraft ? "VYROBIT" : crafting.GetBlockReason(recipe), GUILayout.Height(30)))
                         crafting.Craft(recipe);
                     GUI.enabled = true;
                     GUILayout.EndVertical();

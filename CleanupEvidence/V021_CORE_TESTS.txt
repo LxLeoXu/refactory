@@ -1,0 +1,1 @@
+PASS: 30040 assertions; 5000 randomized inventory operations, actual JSON recipes, atomic crafting, legacy migration, research duplicate/consumption checks. Unity services are stubbed; this is not a Play Mode test.

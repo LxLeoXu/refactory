@@ -4,65 +4,105 @@
       "id": "iron",
       "name": "Iron",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 50,
+      "description": "Zakladna surovina. V peci z nej vyrobis kovove platy.",
+      "rarity": 0
     },
     {
       "id": "scrap",
       "name": "Scrap",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 50,
+      "description": "Srot na suciastky, obranu a factory prototypy.",
+      "rarity": 0
     },
     {
       "id": "crystal",
       "name": "Crystal",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 25,
+      "description": "Vzacna energia pre vyrobu a vyskum zbrani.",
+      "rarity": 1
     },
     {
       "id": "wood",
       "name": "Wood",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 50,
+      "description": "Zakladny stavebny material.",
+      "rarity": 0
     },
     {
       "id": "metal_plate",
       "name": "Metal Plate",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 25,
+      "description": "Vyrobene v peci. Zaklad panciera a prototypov.",
+      "rarity": 0
     },
     {
       "id": "weapon_part",
       "name": "Weapon Part",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 25,
+      "description": "Vyrobena v Assembleri. Potrebna na vyskum a vylepsenia.",
+      "rarity": 1
     },
     {
       "id": "armor_plate",
       "name": "Armor Plate",
       "type": "Material",
-      "maxStack": 999
+      "maxStack": 25,
+      "description": "Vystuz na vyrobu vylepsenia panciera.",
+      "rarity": 1
     },
     {
       "id": "health_potion",
       "name": "Health Potion",
       "type": "Consumable",
-      "maxStack": 20
+      "maxStack": 10,
+      "description": "[1] Obnovi 30 HP. Pri plnom zdravi sa nespotrebuje.",
+      "rarity": 1
     },
     {
       "id": "weapon_upgrade",
       "name": "Weapon Upgrade",
       "type": "Upgrade",
-      "maxStack": 10
+      "maxStack": 5,
+      "description": "[2] +3 poskodenie. Najviac 5 vylepseni za hru.",
+      "rarity": 2
     },
     {
       "id": "armor_upgrade",
       "name": "Armor Upgrade",
       "type": "Upgrade",
-      "maxStack": 10
+      "maxStack": 5,
+      "description": "[3] +10 % ochrany, zakladna ochrana najviac 50 %.",
+      "rarity": 2
+    },
+    {
+      "id": "factory_scrap_shotgun",
+      "name": "Scrap Shotgun",
+      "type": "Weapon",
+      "maxStack": 1,
+      "description": "Factory zbran z predchadzajucej verzie; nove prototypy vydavaju terminaly.",
+      "rarity": 2
+    },
+    {
+      "id": "factory_crystal_rifle",
+      "name": "Crystal Rifle",
+      "type": "Weapon",
+      "maxStack": 1,
+      "description": "Factory zbran z predchadzajucej verzie; nove prototypy vydavaju terminaly.",
+      "rarity": 2
+    },
+    {
+      "id": "factory_furnace_cannon",
+      "name": "Furnace Cannon",
+      "type": "Weapon",
+      "maxStack": 1,
+      "description": "Factory zbran z predchadzajucej verzie; nove prototypy vydavaju terminaly.",
+      "rarity": 2
     }
-  ,
-    {"id":"factory_scrap_shotgun","name":"Scrap Shotgun","type":"Weapon","maxStack":99},
-    {"id":"factory_crystal_rifle","name":"Crystal Rifle","type":"Weapon","maxStack":99},
-    {"id":"factory_furnace_cannon","name":"Furnace Cannon","type":"Weapon","maxStack":99}
   ]
 }

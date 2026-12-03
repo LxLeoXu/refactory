@@ -148,6 +148,7 @@ public class Room : MonoBehaviour
         {
             IsCleared = true;
             Lock(false);
+            GameplayFeedback.Show(type == RoomType.Boss ? "BOSS PORAZENY - vyzdvihni odmenu, potom sa vrat do factory" : "Miestnost vycistena");
         }
     }
 

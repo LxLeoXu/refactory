@@ -1,0 +1,7 @@
+PASS: edited scene object IDs and asset GUID references unchanged; both Canvas references 1920x1080. Checked 52 scene/prefab files for script GUIDs. Unresolved: 1. Full Unity scene deserialization not executed.
+[
+  [
+    "Assets\\Scenes\\test.unity",
+    "0c13aa492f70a854d9bb024e3c2ba5cd"
+  ]
+]

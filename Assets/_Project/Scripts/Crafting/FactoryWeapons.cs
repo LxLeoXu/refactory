@@ -113,7 +113,7 @@ public class FactoryWeapons : MonoBehaviour
             wantsFire |= controller.autoFire || equipped != WeaponType.Starter
                 ? pad.rightTrigger.isPressed : pad.rightTrigger.wasPressedThisFrame;
 
-        if (wantsFire && Time.time >= nextShotTime) Fire();
+        if (wantsFire && !HUD.PointerOverInventory && Time.time >= nextShotTime) Fire();
     }
 
     public bool IssuePrototype(WeaponType type)

@@ -117,9 +117,11 @@ public class RunManager : MonoBehaviour
     {
         // Zasoby vlastnene pred vypravou sa nestratia.
         var current = new List<Inventory.InventoryItem>(inventory.items);
+        var processed = new HashSet<string>();
         foreach (Inventory.InventoryItem item in current)
         {
             if (item == null || string.IsNullOrEmpty(item.itemId)) continue;
+            if (!processed.Add(item.itemId)) continue;
             int before = startItems.TryGetValue(item.itemId, out int stored) ? stored : 0;
             int gained = Mathf.Max(0, inventory.GetItemCount(item.itemId) - before);
             int kept = Mathf.FloorToInt(gained * keepLootOnDeath);

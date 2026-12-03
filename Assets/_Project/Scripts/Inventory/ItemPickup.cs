@@ -7,6 +7,7 @@ public class ItemPickup : MonoBehaviour
     [Min(1)] public int amount = 1;
 
     private bool collected;
+    float nextAttempt;
 
     public void Setup(string id, int count)
     {
@@ -19,20 +20,17 @@ public class ItemPickup : MonoBehaviour
 
     private void TryCollect(Collider2D other)
     {
-        if (collected || !other.CompareTag("Player")) return;
-
-        Inventory inventory = other.GetComponentInParent<Inventory>();
-        if (inventory == null) return;
-
-        if (ItemDatabase.Instance != null && ItemDatabase.Instance.GetItem(itemId) == null)
-        {
-            Debug.LogWarning("ItemPickup: ID nie je v items.json: " + itemId);
-            return;
-        }
-
-        collected = true;
-        inventory.AddItem(itemId, amount);
-        Debug.Log("Ziskane: " + itemId + " x" + amount);
-        Destroy(gameObject);
+        if (collected || Time.time < nextAttempt) return;
+        var stats=other.GetComponentInParent<PlayerStats>();
+        if(stats==null || stats.IsDead || !stats.CompareTag("Player"))return;
+        Inventory inventory = stats.GetComponent<Inventory>();
+        if(inventory==null)return;
+        nextAttempt=Time.time+0.4f;
+        int received=inventory.TryAddItem(itemId,amount);
+        if(received==0){GameplayFeedback.Show("Batoh je plny - loot zostava na zemi");return;}
+        amount-=received;
+        GameplayFeedback.Show("+"+received+" "+ItemDatabase.DisplayName(itemId));
+        if(amount>0)return;
+        collected=true;Destroy(gameObject);
     }
 }

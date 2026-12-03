@@ -131,10 +131,11 @@ public class BaseStorageChest : MonoBehaviour
         if (inventory == null || string.IsNullOrEmpty(itemId) || amount <= 0) return 0;
         StoredStack stack = storedItems.Find(x => x != null && x.itemId == itemId);
         if (stack == null || stack.amount <= 0) return 0;
-        int moved = Mathf.Min(amount, stack.amount);
+        int moved = inventory.TryAddItem(itemId, Mathf.Min(amount, stack.amount));
+        if (moved == 0) { GameplayFeedback.Show("Batoh je plny"); return 0; }
         stack.amount -= moved;
         if (stack.amount == 0) storedItems.Remove(stack);
-        inventory.AddItem(itemId, moved);
+
         return moved;
     }
 
