@@ -46,8 +46,13 @@ public class EnemyBullet : MonoBehaviour
         Destroy(gameObject, Mathf.Max(0.1f, lifetime));
     }
 
+    float nextDust;
     void FixedUpdate()
     {
+        if(Time.time>=nextDust && !PolishOptions.Reduced){
+            nextDust=Time.time+.055f;
+            RefactoryCombatFeelV030.Fx(transform.position,new Color(1,.55f,.15f),1);
+        }
         if (body != null) body.linearVelocity = velocity;
     }
 

@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 // Nezavisle Pause Menu: kresli sa cez OnGUI, ale kliknutia cita cez NEW Input System.
 // Nepotrebuje Canvas, CanvasGroup, Button, EventSystem ani TextMeshPro.
 // Dolezite: stare PauseMenu v Hierarchy vypni, aby naraz nebezali dva pause skripty.
+[DefaultExecutionOrder(-100)]
 public class RefactoryPauseMenuV2 : MonoBehaviour
 {
     [Header("Scena hlavneho menu (musi byt v Build Profiles > Scene List)")]
@@ -14,6 +15,8 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
     [Header("Diagnostika")]
     [SerializeField] private bool debugMessages = true;
 
+    readonly PolishPanel options=new PolishPanel();
+        RefactorySaveV030 save;
     private bool isPaused;
     private bool previousCursorVisible;
     private CursorLockMode previousCursorLock;
@@ -29,7 +32,12 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
 
     private void Update()
     {
+        if(RefactorySaveV030.Waiting)return;
+        if (FactoryAutomationPanel.HandlesInput || ConveyorSystem.HandlesInput ||
+            (!isPaused && RefactoryUILayout.ModalHandlesEscape)) return;
         Keyboard keyboard = Keyboard.current;
+        if(options.Open){options.Input();return;}
+        if(isPaused && keyboard!=null && keyboard.f2Key.wasPressedThisFrame){options.Show();return;}
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             if (isPaused) ResumeGame();
@@ -46,6 +54,8 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         Vector2 mousePosition = mouse.position.ReadValue();
         mousePosition.y = Screen.height - mousePosition.y; // Input System: dolny -> GUI: horny zaciatok
 
+        Rect panel=GetPanelRect();
+        if(GetSettingsRect().Contains(mousePosition)){options.Show();return;}
         if (GetContinueRect().Contains(mousePosition))
             ResumeGame();
         else if (GetMainMenuRect().Contains(mousePosition))
@@ -61,7 +71,9 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        RefactorySaveV030.BeforePause();
         isPaused = true;
+        GJGameMusic.Play(SoundCue.Open);
         errorMessage = "";
         Time.timeScale = 0f;
         if (debugMessages) Debug.Log("PauseMenuV2: PAUSED", this);
@@ -70,8 +82,10 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
     public void ResumeGame()
     {
         if (!isPaused) return;
+        RefactoryUILayout.ResumeFrame=Time.frameCount;options.Close();
 
         isPaused = false;
+        GJGameMusic.Play(SoundCue.Close);
         errorMessage = "";
         Time.timeScale = 1f;
         Cursor.lockState = previousCursorLock;
@@ -95,11 +109,13 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        RefactorySaveV030.LeavingScene();
         SceneManager.LoadScene(mainMenuSceneName);
     }
 
     private void OnDisable()
     {
+        options.Close();
         // Ak sa objekt vypne pocas pauzy, hra nesmie zostat zmrazena.
         if (!isPaused) return;
         isPaused = false;
@@ -111,7 +127,7 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
     private Rect GetPanelRect()
     {
         float width = Mathf.Min(480f, Mathf.Max(200f, Screen.width - 24f));
-        float height = Mathf.Min(300f, Mathf.Max(170f, Screen.height - 24f));
+        float height = Mathf.Min(372f, Mathf.Max(170f, Screen.height - 24f));
         return new Rect((Screen.width - width) * 0.5f,
                         (Screen.height - height) * 0.5f, width, height);
     }
@@ -119,14 +135,21 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
     private Rect GetContinueRect()
     {
         Rect panel = GetPanelRect();
-        return new Rect(panel.x + 30f, panel.y + panel.height * 0.38f,
+        return new Rect(panel.x + 30f, panel.y + panel.height * 0.32f,
+                        panel.width - 60f, 52f);
+    }
+
+    private Rect GetSettingsRect()
+    {
+        Rect panel = GetPanelRect();
+        return new Rect(panel.x + 30f, panel.y + panel.height * 0.32f + 64f,
                         panel.width - 60f, 52f);
     }
 
     private Rect GetMainMenuRect()
     {
         Rect panel = GetPanelRect();
-        return new Rect(panel.x + 30f, panel.y + panel.height * 0.38f + 64f,
+        return new Rect(panel.x + 30f, panel.y + panel.height * 0.32f + 128f,
                         panel.width - 60f, 52f);
     }
 
@@ -140,7 +163,7 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isPaused) return;
+        if (options.Open || !isPaused) return;
 
         // Iba vykreslovanie. Kliknutia sa riesia v Update cez Mouse.current.
         GUI.depth = -1000;
@@ -157,7 +180,7 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         title.fontStyle = FontStyle.Bold;
         title.normal.textColor = Color.white;
         GUI.Label(new Rect(panel.x + 8f, panel.y + 24f, panel.width - 16f, 54f),
-                  "REFACTORY  |  PAUSED", title);
+                  Loc.T("REFACTORY  |  PAUSED"), title);
 
         Mouse mouse = Mouse.current;
         Vector2 hoverPoint = new Vector2(-999f, -999f);
@@ -170,6 +193,9 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         Rect continueRect = GetContinueRect();
         DrawRect(continueRect, continueRect.Contains(hoverPoint)
                  ? new Color(0.30f, 0.82f, 0.45f) : new Color(0.17f, 0.55f, 0.32f));
+        Rect settingsRect = GetSettingsRect();
+        DrawRect(settingsRect, settingsRect.Contains(hoverPoint)
+                 ? new Color(0.16f, 0.50f, 0.56f) : new Color(0.10f, 0.32f, 0.38f));
         Rect mainRect = GetMainMenuRect();
         DrawRect(mainRect, mainRect.Contains(hoverPoint)
                  ? new Color(0.93f, 0.40f, 0.25f) : new Color(0.62f, 0.24f, 0.19f));
@@ -179,15 +205,19 @@ public class RefactoryPauseMenuV2 : MonoBehaviour
         buttonText.fontSize = 21;
         buttonText.fontStyle = FontStyle.Bold;
         buttonText.normal.textColor = Color.white;
-        GUI.Label(continueRect, "CONTINUE", buttonText);
-        GUI.Label(mainRect, "MAIN MENU", buttonText);
+        GUI.Label(continueRect, Loc.T("CONTINUE"), buttonText);
+        GUI.Label(settingsRect, Loc.T("SETTINGS"), buttonText);
+        GUI.Label(mainRect, Loc.T("MAIN MENU"), buttonText);
 
         GUIStyle hint = new GUIStyle(GUI.skin.label);
         hint.alignment = TextAnchor.MiddleCenter;
         hint.fontSize = 13;
+        if(!save)save=FindFirstObjectByType<RefactorySaveV030>();
+        if(save)GUI.Label(new Rect(panel.x+4,panel.y+76,panel.width-8,32),
+            Loc.T("F5 at base")+"   /   "+(save.LastSaved??Loc.T("No checkpoint yet"))+"   /   "+save.SaveStatus,hint);
         hint.normal.textColor = new Color(0.75f, 0.83f, 0.90f);
         GUI.Label(new Rect(panel.x + 6f, panel.yMax - 37f, panel.width - 12f, 25f),
-                  "ESC - Resume", hint);
+                  Loc.T("ESC   Resume"), hint);
 
         if (!string.IsNullOrEmpty(errorMessage))
         {

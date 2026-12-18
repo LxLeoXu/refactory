@@ -1,0 +1,680 @@
+# One text per line: key ¦ English ¦ Slovak. The key is the text used in the code.
+# Empty column = show the key. To add a language, add a column to every line you translate
+# and its code and name to the two header lines below.
+@codes ¦ en ¦ sk
+@names ¦ English ¦ Slovenčina
+
+# Main menu
+PLAY ¦ ¦ HRAŤ
+CONTINUE ¦ ¦ POKRAČOVAŤ
+SETTINGS ¦ ¦ NASTAVENIA
+CONTROLS ¦ ¦ OVLÁDANIE
+QUIT ¦ ¦ KONIEC
+INDUSTRIAL SURVIVAL ¦ ¦ PRIEMYSELNÉ PREŽITIE
+Build the factory. Raid the ruins. Come back alive. ¦ ¦ Postav továreň. Prehľadaj ruiny. Vráť sa živý.
+Version ¦ ¦ Verzia
+Language ¦ ¦ Jazyk
+
+# Settings
+AUDIO ¦ ¦ ZVUK
+VIDEO ¦ ¦ OBRAZ
+GAME ¦ ¦ HRA
+BACK ¦ ¦ SPÄŤ
+RESET TO DEFAULTS ¦ ¦ OBNOVIŤ PREDVOLENÉ
+Master ¦ Master volume ¦ Celková hlasitosť
+Music ¦ ¦ Hudba
+Effects ¦ ¦ Efekty
+Ambient ¦ ¦ Prostredie
+Interface ¦ ¦ Rozhranie
+Camera smoothing ¦ ¦ Plynulosť kamery
+Screen shake ¦ ¦ Otrasy obrazovky
+Reduced effects ¦ ¦ Obmedzené efekty
+Display mode ¦ ¦ Režim zobrazenia
+Fullscreen ¦ ¦ Celá obrazovka
+Windowed ¦ ¦ V okne
+Resolution ¦ ¦ Rozlíšenie
+VSync ¦ ¦ VSync
+Frame rate limit ¦ ¦ Limit snímok (FPS)
+Unlimited ¦ ¦ Bez limitu
+Off while VSync is on ¦ ¦ Vypnuté, keď beží VSync
+Interface size ¦ ¦ Veľkosť rozhrania
+ON ¦ ¦ ZAP.
+OFF ¦ ¦ VYP.
+ESC   Back ¦ ¦ ESC   Späť
+Display changes apply in the built game, not in the Unity Editor. ¦ ¦ Zmeny obrazu sa prejavia v hotovej hre, nie v Unity Editore.
+
+# Controls
+MOVEMENT AND ITEMS ¦ ¦ POHYB A PREDMETY
+WEAPONS AND FACTORY ¦ ¦ ZBRANE A TOVÁREŇ
+Move ¦ ¦ Pohyb
+Aim ¦ ¦ Mierenie
+Shoot ¦ ¦ Streľba
+Dash / dodge ¦ ¦ Úskok
+Place turret (5 Scrap) ¦ ¦ Položiť vežičku (5 šrotu)
+Inventory ¦ ¦ Inventár
+Crafting ¦ ¦ Výroba
+Health potion ¦ ¦ Liečivý elixír
+Weapon upgrade ¦ ¦ Vylepšenie zbrane
+Armor upgrade ¦ ¦ Vylepšenie panciera
+Starter weapon ¦ ¦ Základná zbraň
+Machines and chests ¦ ¦ Stroje a truhlice
+Forge / storage ¦ ¦ Dielňa / sklad
+Build machines ¦ ¦ Stavba strojov
+Conveyor belts ¦ ¦ Dopravné pásy
+Upgrade machine ¦ ¦ Vylepšiť stroj
+Research ¦ ¦ Výskum
+Pause ¦ ¦ Pauza
+MOUSE ¦ ¦ MYŠ
+LMB ¦ ¦ ĽTM
+
+# Pause
+REFACTORY  |  PAUSED ¦ ¦ REFACTORY  |  PAUZA
+MAIN MENU ¦ ¦ HLAVNÉ MENU
+F5 at base ¦ ¦ F5 v základni
+No checkpoint yet ¦ ¦ Zatiaľ bez uloženia
+ESC   Resume ¦ ¦ ESC   Pokračovať
+
+# HUD
+HRAC ¦ PLAYER ¦ HRÁČ
+NIZKE HP ¦ LOW HP ¦ NÍZKE HP
+HLAD - DOPLN JEDLO ¦ HUNGRY - EAT FOOD ¦ HLAD - DOPLŇ JEDLO
+JEDLO ¦ FOOD ¦
+PANCIER: ¦ ARMOR: ¦
+% ochrany ¦ % protection ¦
+ENERGIA ¦ POWER ¦
+Stroje / zdroje ¦ Machines / supply ¦
+Volne: ¦ Free: ¦ Voľné:
+CHYBA ¦ MISSING ¦ CHÝBA
+PU   /   Caka: ¦ PU   /   Waiting: ¦ PU   /   Čaká:
+Dopyt: ¦ Demand: ¦
+PU    Stroje: ¦ PU    Machines: ¦
+[G] Vypnut generator ¦ [G] Turn generator off ¦ [G] Vypnúť generátor
+[G] Zapnut generator ¦ [G] Turn generator on ¦ [G] Zapnúť generátor
+Generator: ¦ ¦ Generátor:
+Baterie EU ¦ Batteries EU ¦ Batérie EU
+Nabijanie ¦ Charging ¦ Nabíjanie
+Vybijanie ¦ Discharging ¦ Vybíjanie
+Bez prenosu ¦ No transfer ¦
+BATERIA ¦ BATTERY ¦ BATÉRIA
+Prenos: ¦ Transfer: ¦
+[B] Vypnut bateriu ¦ [B] Turn battery off ¦ [B] Vypnúť batériu
+[B] Zapnut bateriu ¦ [B] Turn battery on ¦ [B] Zapnúť batériu
+[TAB] Inventar ¦ [TAB] Inventory ¦ [TAB] Inventár
+INVENTAR [TAB] ¦ INVENTORY [TAB] ¦ INVENTÁR [TAB]
+Sloty: ¦ Slots: ¦
+Inventar nedostupny ¦ Inventory unavailable ¦ Inventár nedostupný
+RMB - Eat ¦ ¦ PTM - zjesť
+Predmet kompatibilny s povodnym inventarom. ¦ Item from an older inventory. ¦ Predmet z pôvodného inventára.
+Batoh je prazdny. ¦ Your backpack is empty. ¦ Batoh je prázdny.
+DASH [SPACE] ¦ ¦ ÚSKOK [SPACE]
+READY ¦ ¦ PRIPRAVENÉ
+Cooldown: ¦ ¦ Nabíjanie:
+ACTIVE BUFFS ¦ ¦ AKTÍVNE POSILNENIA
+FACTORY WEAPONS ¦ ¦ TOVÁRENSKÉ ZBRANE
+VYPRAVA: ¦ EXPEDITION: ¦ VÝPRAVA:
+Zbran: ¦ Weapon: ¦ Zbraň:
+[0] Starter ¦ ¦ [0] Základná
+[4] Scrap Shotgun ¦ ¦ [4] Šrotová brokovnica
+[5] Crystal Rifle ¦ ¦ [5] Kryštálová puška
+[6] Furnace Cannon ¦ ¦ [6] Pecné delo
+LOCK ¦ LOCKED ¦ ZAMKNUTÉ
+Starter ¦ ¦ Základná
+[Q] Mini Turret ( ¦ ¦ [Q] Vežička (
+
+# Runs, rooms, bosses
+VYPRAVA DO DUNGEONU ¦ ENTER THE DUNGEON ¦ VÝPRAVA DO DUNGEONU
+NAVRAT DO BASE (100% LOOT) ¦ RETURN TO BASE (100% LOOT) ¦ NÁVRAT DO ZÁKLADNE (100 % KORISTI)
+Zomrel si! Navrat do BASE... ¦ You died! Returning to base... ¦ Zomrel si! Návrat do základne...
+[E] ENTER DUNGEON ¦ ¦ [E] VSTÚPIŤ DO DUNGEONU
+[E] RETURN TO BASE ¦ ¦ [E] NÁVRAT DO ZÁKLADNE
+EXPEDITION    /    Difficulty ¦ ¦ VÝPRAVA    /    Obtiažnosť
+Cancel   Esc ¦ ¦ Zrušiť   Esc
+Recommended difficulty ¦ ¦ Odporúčaná obtiažnosť
+Resources ¦ ¦ Suroviny
+AVAILABLE    /    Start expedition ¦ ¦ DOSTUPNÉ    /    Začať výpravu
+LOCKED    /    Difficulty ¦ ¦ ZAMKNUTÉ    /    Obtiažnosť
+Industrial Ruins ¦ ¦ Priemyselné ruiny
+Crystal Infestation ¦ ¦ Kryštálová nákaza
+Explore the original factory ruins. Survive ambushes, navigate mazes and salvage supplies. ¦ ¦ Preskúmaj ruiny pôvodnej továrne. Preži prepady, prejdi bludiská a zachráň zásoby.
+Iron, scrap, crystal, weapon parts, food and research data ¦ ¦ Železo, šrot, kryštály, súčiastky zbraní, jedlo a výskumné dáta
+Follow the cyan glow through overgrown production halls. Watch the floor for pulsing anomalies and recover sealed research samples. ¦ ¦ Nasleduj tyrkysovú žiaru cez zarastené výrobné haly. Sleduj pulzujúce anomálie na podlahe a získaj zapečatené vzorky.
+Crystal shards, charged crystals, ancient circuits and unstable cores ¦ ¦ Kryštálové úlomky, nabité kryštály, prastaré obvody a nestabilné jadrá
+Crystal Sanctuary ¦ ¦ Kryštálová svätyňa
+Crystal Chamber ¦ ¦ Kryštálová komora
+Energy Reactor ¦ ¦ Energetický reaktor
+Infested Factory ¦ ¦ Zamorená továreň
+Containment Room ¦ ¦ Izolačná miestnosť
+Research Vault ¦ ¦ Výskumný trezor
+Abandoned Laboratory ¦ ¦ Opustené laboratórium
+BOSS PORAZENY - vyzdvihni odmenu, potom sa vrat do factory ¦ BOSS DEFEATED - collect your reward, then return to the factory ¦ BOSS PORAZENÝ - vyzdvihni odmenu a vráť sa do továrne
+Miestnost vycistena ¦ Room cleared ¦ Miestnosť vyčistená
+FAZA 2 - PREHRIATIE ¦ PHASE 2 - OVERHEATED ¦ FÁZA 2 - PREHRIATIE
+ODDYCH - UTOC! ¦ RECOVERING - ATTACK! ¦ ODDYCHUJE - ÚTOČ!
+FAZA ¦ PHASE ¦ FÁZA
+Core online ¦ ¦ Jadro aktívne
+Phase shift ¦ ¦ Zmena fázy
+Warning / ¦ ¦ Výstraha /
+Overmind cache collected ¦ ¦ Odmena z Overmindu vyzdvihnutá
+Free space and press E to collect the rest. ¦ ¦ Uvoľni miesto a stlač E pre zvyšok.
+Boss odmena: garantovane vylepsenie! ¦ Boss reward: guaranteed upgrade! ¦ Odmena za bossa: zaručené vylepšenie!
+Truhlica otvorena: ¦ Chest opened: ¦ Truhlica otvorená:
+odmien ¦ rewards ¦
+[E] Overmind cache ¦ ¦ [E] Odmena z Overmindu
+[E] Research container ¦ ¦ [E] Výskumný kontajner
+[E] Truhlica - ¦ [E] Chest - ¦
+Najprv vyskumaj vo factory ¦ Research it in the factory first ¦ Najprv vyskúmaj v továrni
+Tento prototyp uz mas alebo nie je dostupny ¦ You already have this prototype or it is unavailable ¦ Tento prototyp už máš alebo nie je dostupný
+Prototyp do konca vypravy ¦ Prototype for this expedition ¦ Prototyp do konca výpravy
+Stanica vycerpana ¦ Station used up ¦ Stanica vyčerpaná
+Najprv poraz nepriatelov ¦ Defeat the enemies first ¦ Najprv poraz nepriateľov
+- vyskum vo factory ¦ - research in the factory ¦ - výskum v továrni
+(vyprava) ¦ (expedition) ¦ (výprava)
+Difficulty ¦ ¦ Obtiažnosť
+|   Rooms ¦ ¦ |   Miestnosti
+NET LOOT RETAINED (before bonus) ¦ ¦ ZÍSKANÁ KORISŤ (pred bonusom)
+COMPLETION BONUS ¦ ¦ BONUS ZA DOKONČENIE
+[J] Hide / reopen report    [K] Retry pending bonus at base ¦ ¦ [J] Skryť / zobraziť správu    [K] Znova prevziať bonus v základni
+No net inventory change. ¦ ¦ Inventár sa nezmenil.
+No bonus accepted by inventory. ¦ ¦ Bonus sa nezmestil do inventára.
+Received: ¦ ¦ Získané:
+
+# Notices
+Batoh je plny ¦ Backpack is full ¦ Batoh je plný
+Batoh je plny - loot zostava na zemi ¦ Backpack is full - loot stays on the ground ¦ Batoh je plný - korisť zostáva na zemi
+Batoh je plny. Vyrobok zostava v stroji. ¦ Backpack is full. The product stays in the machine. ¦ Batoh je plný. Výrobok zostáva v stroji.
+Jedlo teraz nepotrebujes ¦ You are not hungry ¦ Jedlo teraz nepotrebuješ
+jedla ¦ food ¦
+Zdravie je plne ¦ Health is full ¦ Zdravie je plné
+Nemas liecivy elixir ¦ You have no health potion ¦ Nemáš liečivý elixír
+Obnovene zdravie: + ¦ Health restored: + ¦ Obnovené zdravie: +
+Zbran je maximalne vylepsena ¦ Weapon is fully upgraded ¦ Zbraň je maximálne vylepšená
+Chyba vylepsenie zbrane ¦ You have no weapon upgrade ¦ Chýba vylepšenie zbrane
+Zbran + ¦ Weapon + ¦ Zbraň +
+Pancier je maximalne vylepseny ¦ Armor is fully upgraded ¦ Pancier je maximálne vylepšený
+Chyba vylepsenie panciera ¦ You have no armor upgrade ¦ Chýba vylepšenie panciera
+Pancier: ¦ Armor: ¦
+Bateria zapnuta ¦ Battery on ¦ Batéria zapnutá
+Bateria vypnuta ¦ Battery off ¦ Batéria vypnutá
+Generator zapnuty ¦ Generator on ¦ Generátor zapnutý
+Generator vypnuty ¦ Generator off ¦ Generátor vypnutý
+Vypnuta ¦ Off ¦ Vypnutá
+Prazdna ¦ Empty ¦ Prázdna
+Plna ¦ Full ¦ Plná
+Pripravena ¦ Ready ¦ Pripravená
+
+# Crafting
+Inventar nie je dostupny ¦ Inventory unavailable ¦ Inventár nie je dostupný
+Chyba: ¦ Missing: ¦ Chýba:
+Nedostatok miesta v batohu ¦ Not enough space in backpack ¦
+Vyskum dokonceny: ¦ Research complete: ¦ Výskum dokončený:
+Vyrobene: ¦ Crafted: ¦ Vyrobené:
+VYSKUM PROTOTYPOV  [F] zavriet ¦ PROTOTYPE RESEARCH  [F] close ¦ VÝSKUM PROTOTYPOV  [F] zavrieť
+[F] Factory - vyskum prototypov ¦ [F] Factory - prototype research ¦ [F] Továreň - výskum prototypov
+Vyrob suciastky v strojoch a odomkni plan.\nTerminal v dungeone vyda zbran na jednu vypravu. ¦ Make parts in the machines and unlock a plan.\nA dungeon terminal hands out the weapon for one expedition. ¦ Vyrob súčiastky v strojoch a odomkni plán.\nTerminál v dungeone vydá zbraň na jednu výpravu.
+Terminaly: zelena / zlta - brokovnica ¦ Terminals: green / yellow - shotgun ¦ Terminály: zelená / žltá - brokovnica
+Terminaly: modra / fialova - puska ¦ Terminals: blue / purple - rifle ¦ Terminály: modrá / fialová - puška
+Terminaly: oranzova / cervena - delo ¦ Terminals: orange / red - cannon ¦ Terminály: oranžová / červená - delo
+PLAN ODOMKNUTY ¦ PLAN UNLOCKED ¦ PLÁN ODOMKNUTÝ
+VYSKUMAT PROTOTYP ¦ RESEARCH PROTOTYPE ¦ VYSKÚMAŤ PROTOTYP
+CRAFTING  (C - close) ¦ ¦ VÝROBA  (C - zavrieť)
+Prototypy zbrani: [F] pri Assembleri vo factory. ¦ Weapon prototypes: [F] at the Assembler in the factory. ¦ Prototypy zbraní: [F] pri montážnom stroji v továrni.
+Vysledok: ¦ Result: ¦ Výsledok:
+VYROBIT ¦ CRAFT ¦ VYROBIŤ
+Select a recipe. ¦ ¦ Vyber recept.
+REFACTORY  /  CRAFTING ¦ ¦ REFACTORY  /  VÝROBA
+CLOSE [C] ¦ ¦ ZAVRIEŤ [C]
+Show craftable recipes only ¦ ¦ Len recepty, ktoré viem vyrobiť
+RECIPES ¦ ¦ RECEPTY
+Selected ¦ ¦ Vybrané:
+REQUIRES ¦ ¦ POTREBNÉ
+OUTPUT ¦ ¦ VÝSTUP
+CRAFT  x1 ¦ ¦ VYROBIŤ  x1
+CRAFT  UP TO ¦ ¦ VYROBIŤ  NAJVIAC
+Missing resources or invalid recipe. ¦ ¦ Chýbajú suroviny alebo je recept neplatný.
+Not enough resources. ¦ ¦ Nedostatok surovín.
+Crafted ¦ ¦ Vyrobené:
+
+# Machines
+vyroba hotova ¦ production finished ¦ výroba hotová
+: vyroba hotova ¦ : production finished ¦ : výroba hotová
+Stroj je obsadeny ¦ Machine is busy ¦ Stroj je obsadený
+Chyba recept ¦ No recipe ¦ Chýba recept
+Prevzate: ¦ Collected: ¦ Prevzaté:
+|   [F8] Statistiky ¦ |   [F8] Statistics ¦ |   [F8] Štatistiky
+Production complete!\n ¦ ¦ Výroba dokončená!\n
+\n\n[E] Collect ¦ ¦ \n\n[E] Vyzdvihnúť
+CHYBA PRUD\n ¦ NO POWER\n ¦ CHÝBA PRÚD\n
+Producing...\n ¦ ¦ Vyrába sa...\n
+Time remaining: ¦ ¦ Zostáva:
+Recipe not found! ¦ ¦ Recept sa nenašiel!
+Result: ¦ ¦ Výsledok:
+(pas: ¦ (belt: ¦ (pás:
+\n[E] Start Production ¦ ¦ \n[E] Spustiť výrobu
+\nNot enough materials ¦ ¦ \nNedostatok materiálu
+Batoh ¦ Backpack ¦
++ pas ¦ + belt ¦ + pás
+Rast ¦ Growing ¦
+Spracovanie ¦ Processing ¦
+Hotovo   /   Na vyzdvihnutie: ¦ Done   /   To collect: ¦
+ks ¦ pcs ¦
+/    Zostava ¦ /    Remaining ¦ /    Zostáva
+Vyber recept sipkami vpravo / vlavo ¦ Choose a recipe with the arrows ¦ Vyber recept šípkami vpravo / vľavo
+[E] Vyzdvihnut ¦ [E] Collect ¦ [E] Vyzdvihnúť
+CHYBA PRUD - vyroba pozastavena ¦ NO POWER - production paused ¦ CHÝBA PRÚD - výroba pozastavená
+Mozes odist, vyroba pokracuje. ¦ You can leave, production continues. ¦ Môžeš odísť, výroba pokračuje.
+Chybaju suroviny ¦ Missing materials ¦ Chýbajú suroviny
+[E] Zacat pestovat ¦ [E] Start growing ¦ [E] Začať pestovať
+[E] Spustit vyrobu ¦ [E] Start production ¦ [E] Spustiť výrobu
+TOVAREN   /   STATISTIKY ¦ FACTORY   /   STATISTICS ¦ TOVÁREŇ   /   ŠTATISTIKY
+Zavriet  [Esc] ¦ Close  [Esc] ¦ Zavrieť  [Esc]
+Vypnute ¦ Disabled ¦ Vypnuté
+Limit dosiahnuty alebo davka presahuje limit ¦ Limit reached or batch exceeds the limit ¦ Limit dosiahnutý alebo dávka presahuje limit
+Nedostatok miesta na vystupe ¦ Output is full ¦ Nedostatok miesta na výstupe
+Caka na suroviny na vstupe ¦ Waiting for input materials ¦ Čaká na suroviny na vstupe
+Caka na elektrinu ¦ Waiting for power ¦ Čaká na elektrinu
+Stroj nie je pripojeny ¦ Machine is not connected ¦ Stroj nie je pripojený
+Prebieha vyroba ¦ Producing ¦ Prebieha výroba
+Neplatny recept ¦ Invalid recipe ¦ Neplatný recept
+Rucne spustenie pri stroji ¦ Start by hand at the machine ¦ Ručné spustenie pri stroji
+Pripravene ¦ Ready ¦ Pripravené
+Manual ¦ ¦ Ručne
+Automatic ¦ ¦ Automaticky
+Disabled ¦ ¦ Vypnuté
+Napajanie ¦ Power ¦ Napájanie
+Bez prudu ¦ No power ¦ Bez prúdu
+Odber  0 PU ¦ Usage  0 PU ¦
+Zamknut recept ¦ Lock recipe ¦ Zamknúť recept
+Front: ¦ Queue: ¦
+Auto limit (0 = bez limitu) ¦ Auto limit (0 = no limit) ¦
+Nastavit ¦ Set ¦ Nastaviť
+Vynulovat pocitadlo ¦ Reset counter ¦ Vynulovať počítadlo
+VSTUP ¦ INPUT ¦
+VYSTUP ¦ OUTPUT ¦ VÝSTUP
+Prazdny ¦ Empty ¦ Prázdny
+Vyzdvihnut vystup ¦ Collect output ¦ Vyzdvihnúť výstup
+Vyzdvihnut vstup ¦ Collect input ¦ Vyzdvihnúť vstup
+FILTER   /   prazdny vyber povoli vsetky kompatibilne polozky ¦ FILTER   /   nothing selected allows every compatible item ¦ FILTER   /   prázdny výber povolí všetky kompatibilné položky
+Zrusit filtre ¦ Clear filters ¦ Zrušiť filtre
+V zatvorke je spotreba na davku. Automatika pouziva iba vstup stroja. ¦ The amount per batch is in brackets. Automation uses only the machine input. ¦ V zátvorke je spotreba na dávku. Automatika používa iba vstup stroja.
+Recept mozes zmenit po dokonceni davky a vyzdvihnuti vystupu.    [F8] Statistiky ¦ You can change the recipe after the batch is done and the output is collected.    [F8] Statistics ¦ Recept môžeš zmeniť po dokončení dávky a vyzdvihnutí výstupu.    [F8] Štatistiky
+Stroj ¦ Machine ¦
+Kusy          Cykly         Chod (s)         Idle (s)         Bez prudu (s) ¦ Items         Cycles        Run (s)          Idle (s)         No power (s) ¦ Kusy          Cykly         Chod (s)         Nečinný (s)      Bez prúdu (s)
+Cykly: ¦ Cycles: ¦
+Dorucene pasmi: ¦ Delivered by belts: ¦ Doručené pásmi:
+Pocita sa kazde dorucenie na cielovy port, nie presun medzi dielmi. ¦ Counts every delivery to a target port, not moves between belt pieces. ¦ Počíta sa každé doručenie na cieľový port, nie presun medzi dielmi.
+Move closer to a machine ¦ ¦ Podíď bližšie k stroju
+Now ¦ ¦ Teraz
+/   unlocked ¦ ¦ /   odomknuté
+/   locked ¦ ¦ /   zamknuté
+Discharge battery first ¦ ¦ Najprv vybi batériu
+Empty buffers first ¦ ¦ Najprv vyprázdni zásobníky
+Ready to upgrade ¦ ¦ Pripravené na vylepšenie
+Upgrade to Tier ¦ ¦ Vylepšiť na úroveň
+Maximum tier ¦ ¦ Najvyššia úroveň
+Close   /   H   Esc ¦ ¦ Zavrieť   /   H   Esc
+Maximum tier or invalid step ¦ ¦ Najvyššia úroveň alebo neplatný krok
+Stop production and finish queued jobs ¦ ¦ Zastav výrobu a dokonči úlohy vo fronte
+Research required ¦ ¦ Treba výskum
+Missing materials ¦ ¦ Chýbajú materiály
+
+# Conveyors
+PAS  / ¦ BELT  / ¦ PÁS  /
+scrap     LMB poloz    RMB odstran    R otoc    T tvar    Shift uprav    V / Esc koniec ¦ scrap     LMB place    RMB remove    R rotate    T shape    Shift edit    V / Esc exit ¦ šrotu     ĽTM polož    PTM odstráň    R otoč    T tvar    Shift uprav    V / Esc koniec
+O zo stroja / skladu     I do stroja / skladu     F filter skladu    X vybrat vstup ¦ O from machine / storage     I to machine / storage     F storage filter    X clear input ¦ O zo stroja / skladu     I do stroja / skladu     F filter skladu    X vybrať vstup
+Do: ¦ To: ¦
+Z: ¦ From: ¦
+BEZ PRUDU ¦ NO POWER ¦ BEZ PRÚDU
+
+# Construction
+REFACTORY     /     CONSTRUCTION     [N] ¦ ¦ REFACTORY     /     STAVBA     [N]
+M move / Shift + RMB remove ¦ ¦ M presunúť / Shift + PTM odstrániť
+Press V for conveyor placement ¦ ¦ Stlač V pre kladenie pásov
+Select a plan or point at a machine + M ¦ ¦ Vyber plán alebo ukáž na stroj + M
+No cost / existing contents retained ¦ ¦ Zadarmo / obsah zostane zachovaný
+Clear cells on unlocked deck / keep paths open ¦ ¦ Len voľné polia / nechaj voľný priechod
+EXPANSION     /     available : required ¦ ¦ ROZŠÍRENIE     /     máš : treba
+OPEN ¦ ¦ OTVORENÉ
+UNLOCK ¦ ¦ ODOMKNÚŤ
+Connected ¦ ¦ Pripojené
+LMB build   R rotate   M move   RMB cancel\nShift + RMB dismantle   Tab swap side\nN / Esc exit   V belts   H upgrade (I-III) ¦ ¦ ĽTM postaviť   R otočiť   M presunúť   PTM zrušiť\nShift + PTM rozobrať   Tab iná strana\nN / Esc koniec   V pásy   H vylepšiť (I-III)
+Not enough materials ¦ ¦ Nedostatok materiálu
+
+# Refinery
+[R] REFINERY   [P] ¦ ¦ [R] RAFINÉRIA   [P]
+REFACTORY  /  REFINERY ¦ ¦ REFACTORY  /  RAFINÉRIA
+CLOSE [R] ¦ ¦ ZAVRIEŤ [R]
+PROCESS: ¦ ¦ PROCES:
++ belt ¦ ¦ + pás
+OUTPUT: ¦ ¦ VÝSTUP:
+Active: ¦ ¦ Aktívne:
+YES ¦ ¦ ÁNO
+NO ¦ ¦ NIE
+|   Waiting: ¦ ¦ |   Čaká:
+|   Ready: ¦ ¦ |   Hotové:
+Processing: ¦ ¦ Spracúva sa:
+NO POWER - paused: ¦ ¦ BEZ PRÚDU - pozastavené:
+PROCESS x1 ¦ ¦ SPRACOVAŤ x1
+QUEUE UP TO 3 ¦ ¦ ZARADIŤ NAJVIAC 3
+COLLECT OUTPUT ¦ ¦ VYZDVIHNÚŤ VÝSTUP
+Come near the refinery and press R. ¦ ¦ Podíď k rafinérii a stlač R.
+Refinery output ready! ¦ ¦ Výstup rafinérie je hotový!
+Collect the previous output before changing recipes. ¦ ¦ Pred zmenou receptu vyzdvihni predchádzajúci výstup.
+Manual queue unavailable. ¦ ¦ Ručný front nie je dostupný.
+Queue is full. ¦ ¦ Front je plný.
+Resources reserved; production queued. ¦ ¦ Suroviny rezervované, výroba zaradená.
+No finished output to collect. ¦ ¦ Nie je čo vyzdvihnúť.
+Inventory full. Output retained. ¦ ¦ Inventár je plný. Výstup zostáva v stroji.
+Collected ¦ ¦ Vyzdvihnuté:
+
+# Upgrade station
+[U] PLAYER UPGRADES ¦ ¦ [U] VYLEPŠENIA HRÁČA
+PLAYER UPGRADES ¦ ¦ VYLEPŠENIA HRÁČA
+Close [U] ¦ ¦ Zavrieť [U]
+AVAILABLE ¦ ¦ DOSTUPNÉ
+Choose an upgrade | + ¦ ¦ Vyber vylepšenie | +
+cost per level ¦ ¦ k cene za úroveň
+LV ¦ ¦ ÚR.
+LIMIT REACHED ¦ ¦ LIMIT DOSIAHNUTÝ
+UPGRADE ¦ ¦ VYLEPŠIŤ
+VITALITY ¦ ¦ ZDRAVIE
+ARMOR ¦ ¦ PANCIER
+MOBILITY ¦ ¦ POHYBLIVOSŤ
+ENERGY EFFICIENCY ¦ ¦ ÚSPORA ENERGIE
+Increase maximum health and restore the added HP. ¦ ¦ Zvýši maximálne zdravie a doplní pridané HP.
+Reduce incoming damage (up to the armor cap). ¦ ¦ Zníži prijaté poškodenie (po limit panciera).
+Increase walking speed, based on initial movement speed. ¦ ¦ Zvýši rýchlosť chôdze podľa základnej rýchlosti.
+Reduce hunger drain, based on initial hunger drain. ¦ ¦ Spomalí hladovanie podľa základnej hodnoty.
+Choose an upgrade. Levels last for this play session. ¦ ¦ Vyber vylepšenie.
+Upgrade station busy or insufficient power. ¦ ¦ Stanica je zaneprázdnená alebo nemá dosť energie.
+upgraded to level ¦ ¦ vylepšené na úroveň
+
+# Storage
+[F] SKLAD - otvorit ¦ [F] STORAGE - open ¦ [F] SKLAD - otvoriť
+BASE STORAGE  |  Inventar <-> Sklad ¦ BASE STORAGE  |  Inventory <-> Storage ¦ SKLAD ZÁKLADNE  |  Inventár <-> Sklad
+Zavriet [F / ESC] ¦ Close [F / ESC] ¦ Zavrieť [F / ESC]
+W/S: vyber  |  A: uloz 1  |  D: vyber 1  |  Shift + A/D: vsetko ¦ W/S: select  |  A: deposit 1  |  D: withdraw 1  |  Shift + A/D: all ¦ W/S: výber  |  A: ulož 1  |  D: vyber 1  |  Shift + A/D: všetko
+Zatial nemas ziadne predmety. Najprv prines loot z dungeonu. ¦ You have no items yet. Bring loot from the dungeon first. ¦ Zatiaľ nemáš žiadne predmety. Najprv prines korisť z dungeonu.
+|  Sklad ¦ |  Storage ¦
+Uloz 1 ¦ Deposit 1 ¦ Ulož 1
+Uloz vsetko ¦ Deposit all ¦ Ulož všetko
+Vyber 1 ¦ Withdraw 1 ¦
+Vyber vsetko ¦ Withdraw all ¦ Vyber všetko
+Sklad v BASE zostava nedotknuty pri smrti. Neulozene veci z vypravy sa riadia RunManagerom. ¦ Storage at base is safe when you die. You keep half of the loot you carried. ¦ Sklad v základni zostane pri smrti nedotknutý. Z nesenej koristi ti zostane polovica.
+[F] OPEN BASE STORAGE ¦ ¦ [F] OTVORIŤ SKLAD
+BASE STORAGE ¦ ¦ SKLAD ZÁKLADNE
+CLOSE [F] ¦ ¦ ZAVRIEŤ [F]
+W/S: select  |  A: deposit 1  |  D: withdraw 1  |  SHIFT+A/D: all ¦ ¦ W/S: výber  |  A: ulož 1  |  D: vyber 1  |  SHIFT+A/D: všetko
+DEPOSIT EVERYTHING ¦ ¦ ULOŽIŤ VŠETKO
+Backpack = carried resources  /  Storage = safe resources at base ¦ ¦ Batoh = nesené suroviny  /  Sklad = suroviny v bezpečí základne
+Storage is empty. Bring resources back from the dungeon. ¦ ¦ Sklad je prázdny. Prines suroviny z dungeonu.
+Bag: ¦ ¦ Batoh:
+Storage: ¦ ¦ Sklad:
+Deposit 1 ¦ ¦ Ulož 1
+Deposit all ¦ ¦ Ulož všetko
+Withdraw 1 ¦ ¦ Vyber 1
+Withdraw all ¦ ¦ Vyber všetko
+
+# Research
+RESEARCH  /  LABORATORY ¦ ¦ VÝSKUM  /  LABORATÓRIUM
+Convert 1 data  + ¦ ¦ Premeniť 1 dáta  +
+stored ¦ ¦ v zásobe
+[L] / Esc   Close ¦ ¦ [L] / Esc   Zavrieť
+s remaining ¦ ¦ s zostáva
+Research completed ¦ ¦ Výskum dokončený
+No active project ¦ ¦ Žiadny aktívny projekt
+Powered ¦ ¦ Napájané
+Paused / insufficient power ¦ ¦ Pozastavené / málo energie
+Idle   /   0 PU ¦ ¦ Nečinné   /   0 PU
+All technologies ¦ ¦ Všetky technológie
+Requires ¦ ¦ Vyžaduje
+None ¦ ¦ Nič
+PLANNED CONTENT   / ¦ ¦ PLÁNOVANÝ OBSAH   /
+Project in progress ¦ ¦ Projekt prebieha
+Need ¦ ¦ Treba
+Start research ¦ ¦ Začať výskum
+Successful expedition  + ¦ ¦ Úspešná výprava  +
+Research + ¦ ¦ Výskum +
+Research complete / ¦ ¦ Výskum dokončený /
+Researched ¦ ¦ Vyskúmané
+Locked ¦ ¦ Zamknuté
+Available ¦ ¦ Dostupné
+Researching ¦ ¦ Skúma sa
+Industrial Research I ¦ ¦ Priemyselný výskum I
+Energy Storage II ¦ ¦ Ukladanie energie II
+Energy Storage III ¦ ¦ Ukladanie energie III
+Logistics II ¦ ¦ Logistika II
+Logistics III ¦ ¦ Logistika III
+Hydroponics II ¦ ¦ Hydroponika II
+Hydroponics III ¦ ¦ Hydroponika III
+Industrial Engineering II ¦ ¦ Priemyselné inžinierstvo II
+Industrial Engineering III ¦ ¦ Priemyselné inžinierstvo III
+Advanced Energy ¦ ¦ Pokročilá energia
+Advanced Energy III ¦ ¦ Pokročilá energia III
+Infrastructure II ¦ ¦ Infraštruktúra II
+Survival Technology I ¦ ¦ Technológia prežitia I
+Opens the five industrial branches. First completion grants 5 RP. ¦ ¦ Otvorí päť priemyselných vetiev. Prvé dokončenie dá 5 RP.
+Battery storage and transfer / Tier II upgrades. ¦ ¦ Kapacita a prenos batérií / vylepšenia úrovne II.
+Battery storage and transfer / Tier III upgrades. ¦ ¦ Kapacita a prenos batérií / vylepšenia úrovne III.
+Conveyor speed / Tier II upgrades. ¦ ¦ Rýchlosť pásov / vylepšenia úrovne II.
+Conveyor speed / Tier III upgrades. ¦ ¦ Rýchlosť pásov / vylepšenia úrovne III.
+Hydroponics and food processing / Tier II upgrades. ¦ ¦ Hydroponika a spracovanie jedla / vylepšenia úrovne II.
+Hydroponics and food processing / Tier III upgrades. ¦ ¦ Hydroponika a spracovanie jedla / vylepšenia úrovne III.
+Furnace, assembler, armor press and refinery / Tier II upgrades. ¦ ¦ Pec, montážny stroj, lis a rafinéria / vylepšenia úrovne II.
+Furnace, assembler, armor press and refinery / Tier III upgrades. ¦ ¦ Pec, montážny stroj, lis a rafinéria / vylepšenia úrovne III.
+Generator output / Tier II upgrades. ¦ ¦ Výkon generátora / vylepšenia úrovne II.
+Generator output / Tier III upgrades. ¦ ¦ Výkon generátora / vylepšenia úrovne III.
+New structural construction plans. ¦ ¦ Nové stavebné plány.
+Survival equipment and food efficiency. ¦ ¦ Výbava na prežitie a výživnejšie jedlo.
+
+# Items
+Iron ¦ ¦ Železo
+Scrap ¦ ¦ Šrot
+Crystal ¦ ¦ Kryštál
+Wood ¦ ¦ Drevo
+Metal Plate ¦ ¦ Kovový plát
+Weapon Part ¦ ¦ Súčiastka zbrane
+Armor Plate ¦ ¦ Pancierový plát
+Health Potion ¦ ¦ Liečivý elixír
+Weapon Upgrade ¦ ¦ Vylepšenie zbrane
+Armor Upgrade ¦ ¦ Vylepšenie panciera
+Scrap Shotgun ¦ ¦ Šrotová brokovnica
+Crystal Rifle ¦ ¦ Kryštálová puška
+Furnace Cannon ¦ ¦ Pecné delo
+Canned Food ¦ ¦ Konzerva
+Energy Bar ¦ ¦ Energetická tyčinka
+Mushroom ¦ ¦ Huba
+Food Ration ¦ ¦ Potravinová dávka
+Nutrient Pack ¦ ¦ Výživový balíček
+Biomass ¦ ¦ Biomasa
+Research Data ¦ ¦ Výskumné dáta
+Nutrient Gel ¦ ¦ Výživný gél
+Crystal Shard ¦ ¦ Kryštálový úlomok
+Charged Crystal ¦ ¦ Nabitý kryštál
+Ancient Circuit ¦ ¦ Prastarý obvod
+Unstable Core ¦ ¦ Nestabilné jadro
+Material ¦ ¦ Materiál
+Consumable ¦ ¦ Spotrebný predmet
+Upgrade ¦ ¦ Vylepšenie
+Weapon ¦ ¦ Zbraň
+Item ¦ ¦ Predmet
+Common ¦ ¦ Bežné
+Uncommon ¦ ¦ Neobvyklé
+Rare ¦ ¦ Vzácne
+Epic ¦ ¦ Epické
+Zakladna surovina. V peci z nej vyrobis kovove platy. ¦ Basic resource. Smelt it into metal plates in the furnace. ¦ Základná surovina. V peci z nej vyrobíš kovové pláty.
+Srot na suciastky, obranu a factory prototypy. ¦ Scrap for parts, defence and factory prototypes. ¦ Šrot na súčiastky, obranu a továrenské prototypy.
+Vzacna energia pre vyrobu a vyskum zbrani. ¦ Rare energy for crafting and weapon research. ¦ Vzácna energia pre výrobu a výskum zbraní.
+Zakladny stavebny material. ¦ Basic building material. ¦ Základný stavebný materiál.
+Vyrobene v peci. Zaklad panciera a prototypov. ¦ Made in the furnace. The base of armor and prototypes. ¦ Vyrobené v peci. Základ panciera a prototypov.
+Vyrobena v Assembleri. Potrebna na vyskum a vylepsenia. ¦ Made in the Assembler. Needed for research and upgrades. ¦ Vyrobená v montážnom stroji. Potrebná na výskum a vylepšenia.
+Vystuz na vyrobu vylepsenia panciera. ¦ Reinforcement for crafting armor upgrades. ¦ Výstuž na výrobu vylepšenia panciera.
+[1] Obnovi 30 HP. Pri plnom zdravi sa nespotrebuje. ¦ [1] Restores 30 HP. Not used at full health. ¦ [1] Obnoví 30 HP. Pri plnom zdraví sa nespotrebuje.
+[2] +3 poskodenie. Najviac 5 vylepseni za hru. ¦ [2] +3 damage. Up to 5 upgrades per game. ¦ [2] +3 poškodenie. Najviac 5 vylepšení za hru.
+[3] +10 % ochrany, zakladna ochrana najviac 50 %. ¦ [3] +10% protection, base protection up to 50%. ¦ [3] +10 % ochrany, základná ochrana najviac 50 %.
+Factory zbran z predchadzajucej verzie; nove prototypy vydavaju terminaly. ¦ Factory weapon from an earlier version; terminals now hand out prototypes. ¦ Továrenská zbraň z predchádzajúcej verzie; nové prototypy vydávajú terminály.
+Konzerva na dlhsie vypravy. ¦ Canned meal for longer expeditions. ¦ Konzerva na dlhšie výpravy.
+Rychle obcerstvenie. ¦ A quick snack. ¦ Rýchle občerstvenie.
+Jedla huba. Surovina na vyrobu jedla. ¦ Edible mushroom. Used to make food. ¦ Jedlá huba. Surovina na výrobu jedla.
+Syta porcia do dungeonu. ¦ A filling portion for the dungeon. ¦ Sýta porcia do dungeonu.
+Koncentrovana vyziva a liecenie. ¦ Concentrated food and healing. ¦ Koncentrovaná výživa a liečenie.
+Biomasa na vyrobu vyzivneho gelu v hydroponike. ¦ Biomass for making nutrient gel in hydroponics. ¦ Biomasa na výrobu výživného gélu v hydroponike.
+Take to the Research Laboratory and press L to convert to RP. ¦ ¦ Zanes do laboratória a stlačením L premeň na RP.
+Koncentrovany vyzivny gel. Surovina na dalsie spracovanie. ¦ Concentrated nutrient gel. Used for further processing. ¦ Koncentrovaný výživný gél. Surovina na ďalšie spracovanie.
+A splinter from a violet deposit. Crafting use planned for a future update. ¦ ¦ Úlomok z fialového ložiska. Využitie pribudne v ďalšej verzii.
+A cyan mineral that holds a residual charge. Crafting use planned for a future update. ¦ ¦ Tyrkysový minerál so zvyškovým nábojom. Využitie pribudne v ďalšej verzii.
+A sealed logic board recovered from an abandoned laboratory. Crafting use planned for a future update. ¦ ¦ Zapečatená doska z opusteného laboratória. Využitie pribudne v ďalšej verzii.
+A rare pulsing reactor fragment from a containment vault. Crafting use planned for a future update. ¦ ¦ Vzácny pulzujúci úlomok reaktora. Využitie pribudne v ďalšej verzii.
+\nPravy klik: + ¦ \nRight click: + ¦ \nPravý klik: +
+
+# Echo
+OZVENA ¦ ECHO ¦
+OZVENA: ¦ ECHO: ¦
+TY: ¦ YOU: ¦
+[T] Porozprávať sa s Ozvenou ¦ [T] Talk to Echo ¦
+↑/↓ vybrať · Enter potvrdiť · Esc/T zavrieť ¦ ↑/↓ select · Enter confirm · Esc/T close ¦
+Ďalšia téma  [Enter] ¦ Next topic  [Enter] ¦
+Ukončiť rozhovor  [T / Esc] ¦ End conversation  [T / Esc] ¦
+Už si späť. Ten zvuk dverí by som spoznal kdekoľvek. ¦ You're back. I would know the sound of that door anywhere. ¦
+Myslel som, že tu bude ticho. ¦ I thought it would be quiet here. ¦
+Ticho sa drží len chvíľu. Potom si začneš všímať vlastné myšlienky. ¦ Silence only lasts a moment. Then you start to notice your own thoughts. ¦
+Čakal si na mňa? ¦ Were you waiting for me? ¦
+Povedzme, že som nemal kam odísť. ¦ Let's say I had nowhere else to go. ¦
+Ako sa voláš? ¦ What's your name? ¦
+Vyber mi meno. Ja som si na žiadne nespomenul. ¦ Pick one for me. I couldn't remember any. ¦
+V dielni to vonia po kove. Niekedy je jednoduchšie opraviť stroj než odpovedať na otázku. ¦ The workshop smells of metal. Sometimes it's easier to fix a machine than to answer a question. ¦
+Stroje aspoň dávajú zmysel. ¦ At least machines make sense. ¦
+Presne. Vložíš niečo dnu a vieš, čo má vyjsť von. ¦ Exactly. You put something in and you know what should come out. ¦
+Na akú otázku? ¦ What question? ¦
+Čo sa stane, keď už nebude čo opravovať? ¦ What happens when there is nothing left to fix? ¦
+Môžeme niečo postaviť spolu? ¦ Can we build something together? ¦
+Ty postavíš. Ja ti budem pripomínať, prečo si začal. ¦ You build. I'll remind you why you started. ¦
+Keď si v dungeone, počujem každý výstrel. Aspoň mám ten pocit. ¦ When you're in the dungeon, I hear every shot. At least it feels that way. ¦
+Veď tam nikdy nie si. ¦ But you're never there. ¦
+Nie? Potom prečo si pamätám presne to, čo ty? ¦ No? Then why do I remember exactly what you do? ¦
+To znie nemožne. ¦ That sounds impossible. ¦
+Veľa vecí znie nemožne, kým ich nepocítiš. ¦ Many things sound impossible until you feel them. ¦
+Možno som ti o tom rozprával. ¦ Maybe I told you about it. ¦
+Možno. Len si nepamätám, že by si otvoril ústa. ¦ Maybe. I just don't remember you opening your mouth. ¦
+Pamätáš si prvý kryštál, ktorý si priniesol? Držal si ho, akoby znamenal niečo viac. ¦ Remember the first crystal you brought back? You held it as if it meant something more. ¦
+Bol to len materiál. ¦ It was just material. ¦
+Niekedy je aj obyčajná vec dôkazom, že sme niekam došli. ¦ Sometimes an ordinary thing is proof that we got somewhere. ¦
+Myslel som na ďalšiu výpravu. ¦ I was thinking about the next expedition. ¦
+Ty stále myslíš na ďalšie dvere. A čo tieto, za tebou? ¦ You always think about the next door. What about the one behind you? ¦
+Bol som na seba hrdý. ¦ I was proud of myself. ¦
+To je dobré. Tento pocit si pokojne nechaj. ¦ That's good. Keep that feeling. ¦
+Zaujímavé je, že nikdy nestojíme pred zrkadlom naraz. ¦ Funny how we never stand in front of the mirror at the same time. ¦
+Čo tým naznačuješ? ¦ What are you implying? ¦
+Že odpoveď možno nie je v zrkadle, ale v tom, kto sa pozerá. ¦ That the answer may not be in the mirror, but in the one looking. ¦
+To je náhoda. ¦ That's a coincidence. ¦
+Možno. Rád by som tomu veril. ¦ Maybe. I would like to believe that. ¦
+Nepotrebujem na to odpoveď. ¦ I don't need an answer to that. ¦
+Nemusíš mať odpoveď dnes. ¦ You don't need an answer today. ¦
+Raz si sa vrátil bez jediného slova. Aj tak som vedel, ako si sa cítil. ¦ Once you came back without a single word. I still knew how you felt. ¦
+Prečo mi vieš čítať myšlienky? ¦ How can you read my thoughts? ¦
+Možno ich nečítam. Možno v nich už dávno bývam. ¦ Maybe I don't read them. Maybe I've lived in them for a long time. ¦
+Len si ma dobre poznal. ¦ You just knew me well. ¦
+To je pravda. Poznám ťa presnejšie, než viem vysvetliť. ¦ That's true. I know you better than I can explain. ¦
+Vtedy som potreboval pokoj. ¦ I needed some peace back then. ¦
+Tak ti ho doprajem. Nemusíme hovoriť stále. ¦ Then I'll give you some. We don't have to talk all the time. ¦
+Všimol si si, že keď sa bojíš, aj môj hlas znie inak? ¦ Have you noticed that my voice sounds different when you're afraid? ¦
+Si ozvena mojich myšlienok? ¦ Are you an echo of my thoughts? ¦
+To je zatiaľ najbližšie k pravde, ako si sa dostal. ¦ That's the closest to the truth you've come so far. ¦
+Prestaň hovoriť v hádankách. ¦ Stop talking in riddles. ¦
+Dobre. Nie som tu preto, aby som ťa skúšal. ¦ All right. I'm not here to test you. ¦
+Chcem vedieť, kto si. ¦ I want to know who you are. ¦
+Potom budeme musieť prestať predstierať, že sme cudzinci. ¦ Then we'll have to stop pretending we are strangers. ¦
+Niekedy povieš 'my', keď rozprávaš len o sebe. Všimol si si to? ¦ Sometimes you say 'we' when you're only talking about yourself. Have you noticed? ¦
+Myslel som tým nás dvoch. ¦ I meant the two of us. ¦
+A čo ak je to jeden príbeh rozprávaný dvoma hlasmi? ¦ What if it's one story told by two voices? ¦
+Možno som si na teba zvykol. ¦ Maybe I got used to you. ¦
+Aj na vlastnú ozvenu si človek dokáže zvyknúť. ¦ A person can get used even to their own echo. ¦
+To nič nedokazuje. ¦ That doesn't prove anything. ¦
+Nie. A nechcem ťa presviedčať nasilu. ¦ No. And I don't want to force you to believe it. ¦
+Nepamätám si, že by som niekedy otvoril tie dvere. Pamätám si iba, ako nimi prechádzaš ty. ¦ I don't remember ever opening that door. I only remember you walking through it. ¦
+Prečo si nikdy neodišiel? ¦ Why did you never leave? ¦
+Pretože moja cesta je presne taká dlhá ako tvoja. ¦ Because my path is exactly as long as yours. ¦
+Takže nie si skutočný? ¦ So you're not real? ¦
+Som skutočný ako myšlienka. Nie však ako ďalší človek v miestnosti. ¦ I'm as real as a thought. But not as another person in the room. ¦
+To by vysvetľovalo veľa vecí. ¦ That would explain a lot. ¦
+Viem. Niekedy vysvetlenie vyzerá tichšie než záhada. ¦ I know. Sometimes an explanation is quieter than the mystery. ¦
+Poviem to priamo: nie sme tu dvaja ľudia. Som hlas, ktorým si rozprávaš sám so sebou. ¦ I'll say it plainly: there aren't two people here. I'm the voice you use to talk to yourself. ¦
+Takže celý čas hovorím so sebou? ¦ So I've been talking to myself all along? ¦
+Áno. A nie je na tom nič, za čo by si sa mal hanbiť. ¦ Yes. And there's nothing in that to be ashamed of. ¦
+Prečo si mi to nepovedal skôr? ¦ Why didn't you tell me sooner? ¦
+Možno si potreboval vlastné tempo, aby si tomu rozumel. ¦ Maybe you needed your own pace to understand it. ¦
+Znamená to, že zmizneš? ¦ Does that mean you'll disappear? ¦
+Nie. Myšlienky sa menia, ale nemusíš ich hneď zahodiť. ¦ No. Thoughts change, but you don't have to throw them away. ¦
+Keď dokončíš výpravu, prinesieš sem materiály. Ale aj niečo, čo sa nedá uložiť do skladu. ¦ When you finish an expedition, you bring materials. But also something you can't put in storage. ¦
+Skúsenosti? ¦ Experience? ¦
+Presne. A niektoré sú cennejšie než najvzácnejší kryštál. ¦ Exactly. And some of it is worth more than the rarest crystal. ¦
+Únavu? ¦ Tiredness? ¦
+Aj tú. Preto je v poriadku si na chvíľu oddýchnuť. ¦ That too. That's why it's fine to rest for a while. ¦
+Otázky. ¦ Questions. ¦
+Otázky sú dobré. Nemusia mať okamžitú odpoveď. ¦ Questions are good. They don't need an answer right away. ¦
+Možno som len tvoja ozvena. Ale to, čo sa rozhodneš urobiť ďalej, patrí tebe. ¦ Maybe I'm only your echo. But what you decide to do next belongs to you. ¦
+Chcem pokračovať. ¦ I want to go on. ¦
+Tak choď, keď budeš pripravený. Nie preto, že musíš. ¦ Then go when you're ready. Not because you have to. ¦
+Chcem si najprv oddýchnuť. ¦ I want to rest first. ¦
+To je tiež rozhodnutie, na ktorom záleží. ¦ That's a decision that matters too. ¦
+Chcem ešte chvíľu hovoriť. ¦ I want to talk a little longer. ¦
+Som tu ako myšlienka. A ty máš čas ju dopovedať. ¦ I'm here as a thought. And you have time to finish it. ¦
+Vyzeráš unavene. Nemusíš každú výpravu dokončiť za každú cenu. ¦ You look tired. You don't have to finish every expedition at any cost. ¦
+Som v poriadku. ¦ I'm fine. ¦
+Dobre. Len si nezabudni skontrolovať vybavenie. ¦ Good. Just remember to check your gear. ¦
+Mám toho dosť. ¦ I've had enough. ¦
+Potom má zmysel na chvíľu zostať v bezpečí. ¦ Then it makes sense to stay safe for a while. ¦
+Musím byť silnejší. ¦ I have to be stronger. ¦
+Sila nie je len vo výdrži. Niekedy je v tom, že si dáš prestávku. ¦ Strength isn't only endurance. Sometimes it's taking a break. ¦
+Počujem ti škvŕkať v bruchu. S prázdnym žalúdkom sa ťažko premýšľa. ¦ I can hear your stomach growling. It's hard to think when you're hungry. ¦
+Mám ešte zásoby? ¦ Do I have supplies left? ¦
+Pozri inventár. Jedlo býva užitočnejšie než ďalšia súčiastka. ¦ Check your inventory. Food is often more useful than another part. ¦
+V dungeone nebol čas jesť. ¦ There was no time to eat in the dungeon. ¦
+Teraz si doma. Aspoň teraz sa môžeš postarať o seba. ¦ You're home now. You can take care of yourself here. ¦
+To vydržím. ¦ I can take it. ¦
+Možno. Ale nemusíš skúšať svoje hranice zakaždým. ¦ Maybe. But you don't have to test your limits every time. ¦
+Vrátil si sa po náročnej výprave. Nevyšlo to, ale si zase v bezpečí. ¦ You're back from a hard expedition. It didn't work out, but you're safe again. ¦
+Stratil som polovicu lootu. ¦ I lost half of my loot. ¦
+To zamrzí. Nie všetko, čo si získal, sa však dá spočítať. ¦ That hurts. But not everything you gained can be counted. ¦
+Mal som byť opatrnejší. ¦ I should have been more careful. ¦
+Možno. Nabudúce môžeš skúsiť inú cestu alebo lepšie vybavenie. ¦ Maybe. Next time you can try another path or better gear. ¦
+Nechcem sa o tom rozprávať. ¦ I don't want to talk about it. ¦
+Dobre. Nemusíme. Môžeme začať niečím iným. ¦ All right. We don't have to. We can start with something else. ¦
+Tentoraz si sa vrátil po víťazstve. To je dôvod osláviť malý pokrok. ¦ This time you came back victorious. That's a reason to celebrate some progress. ¦
+Ten boss bol silný. ¦ That boss was strong. ¦
+A teraz už vieš, že sa s ním dá poradiť. ¦ And now you know you can handle it. ¦
+Prinesiem loot do skladu. ¦ I'll take the loot to storage. ¦
+Dobrý plán. Každé vylepšenie zjednoduší ďalšiu cestu. ¦ Good plan. Every upgrade makes the next trip easier. ¦
+Aj tak mám zvláštny pocit. ¦ I still have a strange feeling. ¦
+Víťazstvo nemusí vyriešiť všetko naraz. Aj to je v poriadku. ¦ A victory doesn't have to solve everything at once. That's fine too. ¦
+Dnes zniem ostrejšie než zvyčajne. Možno len opakujem tvoje obavy. ¦ I sound sharper than usual today. Maybe I'm only repeating your worries. ¦
+Tak sa skúsme upokojiť. ¦ Then let's try to calm down. ¦
+Môžeme. Jeden krok za druhým. ¦ We can. One step at a time. ¦
+Prečo mi odporuješ? ¦ Why do you argue with me? ¦
+Pretože jedna myšlienka nemusí mať vždy pravdu. ¦ Because one thought doesn't always have to be right. ¦
+Čo by mi teraz pomohlo? ¦ What would help me now? ¦
+Skontrolovať zásoby. Rozhodnúť sa, čo je dôležité. A chvíľu zostať tu. ¦ Check your supplies. Decide what matters. And stay here for a while. ¦
+Zase sme sa stretli pri tých istých strojoch. Ale ty už nie si presne ten istý ako predtým. ¦ We meet again by the same machines. But you're not quite the same as before. ¦
+Mám ešte veľa práce. ¦ I still have a lot of work. ¦
+Tak si ju rozdeľ na malé časti. Nepotrebuješ zvládnuť všetko naraz. ¦ Then split it into small parts. You don't need to manage everything at once. ¦
+Čo ak ďalšia výprava nevyjde? ¦ What if the next expedition fails? ¦
+Potom sa môžeš poučiť, pripraviť a skúsiť to inak. ¦ Then you can learn from it, prepare and try it another way. ¦
+Som rád, že môžeme hovoriť. ¦ I'm glad we can talk. ¦
+Je dobré dopriať vlastným myšlienkam priestor. ¦ It's good to give your own thoughts some space. ¦
+
+# Names
+Furnace ¦ ¦ Pec
+Assembler ¦ ¦ Montážny stroj
+Armor Press ¦ ¦ Lis na pancier
+Refinery ¦ ¦ Rafinéria
+Food Processor ¦ ¦ Spracovanie jedla
+Hydroponika ¦ Hydroponics ¦
+MOVE ¦ ¦ PRESUN
+BUILD ¦ ¦ STAVBA
+Built / ¦ ¦ Postavené /
+The Crystal Overmind ¦ ¦ Kryštálový Overmind
+Completed ¦ ¦ Dokončené
+Intro ¦ ¦ Úvod
+Active ¦ ¦ Aktívny
+Recovery ¦ Recovering ¦ Oddychuje
+Down ¦ Defeated ¦ Porazený
+Prototyp do konca vypravy: ¦ Prototype for this expedition: ¦ Prototyp do konca výpravy:

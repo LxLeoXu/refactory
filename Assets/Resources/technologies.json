@@ -1,0 +1,219 @@
+{
+  "categories": [
+    "Industrial Engineering",
+    "Energy Technology",
+    "Logistics",
+    "Biotechnology",
+    "Survival Technology",
+    "Infrastructure"
+  ],
+  "technologies": [
+    {
+      "id": "industrial_research_1",
+      "title": "Industrial Research I",
+      "category": 0,
+      "cost": 20,
+      "seconds": 30,
+      "requires": [],
+      "unlocks": [
+        "industrial"
+      ],
+      "description": "Opens the five industrial branches. First completion grants 5 RP.",
+      "planned": false,
+      "bonus": 5
+    },
+    {
+      "id": "energy_storage_2",
+      "title": "Energy Storage II",
+      "category": 1,
+      "cost": 35,
+      "seconds": 60,
+      "requires": [
+        "industrial_research_1"
+      ],
+      "unlocks": [
+        "device.battery.2"
+      ],
+      "description": "Battery storage and transfer / Tier II upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "logistics_2",
+      "title": "Logistics II",
+      "category": 2,
+      "cost": 40,
+      "seconds": 75,
+      "requires": [
+        "industrial_research_1"
+      ],
+      "unlocks": [
+        "conveyor.2"
+      ],
+      "description": "Conveyor speed / Tier II upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "hydroponics_2",
+      "title": "Hydroponics II",
+      "category": 3,
+      "cost": 30,
+      "seconds": 55,
+      "requires": [
+        "industrial_research_1"
+      ],
+      "unlocks": [
+        "recipe.hydroponics.2"
+      ],
+      "description": "Hydroponics and food processing / Tier II upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "industrial_engineering_2",
+      "title": "Industrial Engineering II",
+      "category": 0,
+      "cost": 50,
+      "seconds": 90,
+      "requires": [
+        "industrial_research_1"
+      ],
+      "unlocks": [
+        "machine.2",
+        "efficiency.2"
+      ],
+      "description": "Furnace, assembler, armor press and refinery / Tier II upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "advanced_energy",
+      "title": "Advanced Energy",
+      "category": 1,
+      "cost": 60,
+      "seconds": 120,
+      "requires": [
+        "energy_storage_2",
+        "industrial_engineering_2"
+      ],
+      "unlocks": [
+        "device.generator.2"
+      ],
+      "description": "Generator output / Tier II upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "infrastructure_2",
+      "title": "Infrastructure II",
+      "category": 5,
+      "cost": 45,
+      "seconds": 80,
+      "requires": [
+        "industrial_research_1"
+      ],
+      "unlocks": [
+        "construction.2"
+      ],
+      "description": "New structural construction plans.",
+      "planned": true,
+      "bonus": 0
+    },
+    {
+      "id": "survival_technology_1",
+      "title": "Survival Technology I",
+      "category": 4,
+      "cost": 25,
+      "seconds": 45,
+      "requires": [],
+      "unlocks": [
+        "survival.1"
+      ],
+      "description": "Survival equipment and food efficiency.",
+      "planned": true,
+      "bonus": 0
+    },
+    {
+      "id": "industrial_engineering_3",
+      "title": "Industrial Engineering III",
+      "category": 0,
+      "cost": 100,
+      "seconds": 180,
+      "requires": [
+        "industrial_engineering_2"
+      ],
+      "unlocks": [
+        "machine.3",
+        "efficiency.3"
+      ],
+      "description": "Furnace, assembler, armor press and refinery / Tier III upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "energy_storage_3",
+      "title": "Energy Storage III",
+      "category": 1,
+      "cost": 80,
+      "seconds": 135,
+      "requires": [
+        "energy_storage_2"
+      ],
+      "unlocks": [
+        "device.battery.3"
+      ],
+      "description": "Battery storage and transfer / Tier III upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "logistics_3",
+      "title": "Logistics III",
+      "category": 2,
+      "cost": 90,
+      "seconds": 150,
+      "requires": [
+        "logistics_2"
+      ],
+      "unlocks": [
+        "conveyor.3"
+      ],
+      "description": "Conveyor speed / Tier III upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "hydroponics_3",
+      "title": "Hydroponics III",
+      "category": 3,
+      "cost": 70,
+      "seconds": 110,
+      "requires": [
+        "hydroponics_2"
+      ],
+      "unlocks": [
+        "recipe.hydroponics.3"
+      ],
+      "description": "Hydroponics and food processing / Tier III upgrades.",
+      "planned": false,
+      "bonus": 0
+    },
+    {
+      "id": "advanced_energy_3",
+      "title": "Advanced Energy III",
+      "category": 1,
+      "cost": 120,
+      "seconds": 210,
+      "requires": [
+        "advanced_energy"
+      ],
+      "unlocks": [
+        "device.generator.3"
+      ],
+      "description": "Generator output / Tier III upgrades.",
+      "planned": false,
+      "bonus": 0
+    }
+  ]
+}

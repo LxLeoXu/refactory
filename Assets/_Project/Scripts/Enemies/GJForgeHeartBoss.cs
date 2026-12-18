@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
-public class GJForgeHeartBoss : MonoBehaviour, IDamageable
+public partial class GJForgeHeartBoss : MonoBehaviour, IDamageable
 {
     [Header("Encounter")]
     public BossCombatKind combatKind = BossCombatKind.ForgeHeart;
@@ -85,6 +85,7 @@ public class GJForgeHeartBoss : MonoBehaviour, IDamageable
 
     void Update()
     {
+        if(core){TickCore();return;}
         if(defeated) return;
         if(player==null && Time.time>=nextSearch) FindPlayer();
         bool active=PlayerInArena();
@@ -108,6 +109,7 @@ public class GJForgeHeartBoss : MonoBehaviour, IDamageable
 
     void FixedUpdate()
     {
+        if(core)return;
         if(defeated || !engaged || !PlayerInArena()) { rb.linearVelocity=Vector2.zero; return; }
         if(state==State.Charge) { rb.linearVelocity=lockedAim*chargeSpeed; return; }
         if(state!=State.Approach) { rb.linearVelocity=Vector2.zero; return; }
@@ -227,13 +229,17 @@ public class GJForgeHeartBoss : MonoBehaviour, IDamageable
     }
     void OnDisable()
     {
+        if(core)ResetPattern();
         ClearTelegraph(); ClearBullets(); if(rb!=null) rb.linearVelocity=Vector2.zero;
     }
 
     public void TakeDamage(float damage,Vector2 hitDirection)
     {
         if(defeated || damage<=0f) return;
-        health=Mathf.Max(0f,health-damage);
+        if(core && (cycle.State==OvermindRules.Mode.Transition || !PlayerInArena() || Time.timeScale<=0))return;
+        float prior=health;health=Mathf.Max(0f,health-damage);
+        RefactoryCombatFeelV030.ReportEnemyHit(this,prior-health);
+        if(core){OnCoreHit();return;}
         if(health<=0f)
         {
             defeated=true; rb.linearVelocity=Vector2.zero; ClearTelegraph(); ClearBullets();
@@ -267,6 +273,7 @@ public class GJForgeHeartBoss : MonoBehaviour, IDamageable
     void OnTriggerStay2D(Collider2D other) { Contact(other); }
     void Contact(Collider2D other)
     {
+        if(core)return;
         if(defeated || !engaged || state==State.Transition || Time.time<nextContact) return;
         var stats=other.GetComponentInParent<PlayerStats>();
         if(stats==null || stats.IsDead) return;
@@ -276,11 +283,12 @@ public class GJForgeHeartBoss : MonoBehaviour, IDamageable
     void OnGUI()
     {
         if(!engaged || defeated || !showBossHealthBar || !RefactoryUILayout.CanDraw(this)) return;
+        if(core){CorePanel();return;}
         using(RefactoryUILayout.Begin(this))
         {
             float x=(RefactoryUILayout.Width-420f)*0.5f;
             string name=combatKind==BossCombatKind.ForgeHeart ? "FORGE HEART" : "IRON WARDEN";
-            string status=state==State.Transition ? "FAZA 2 - PREHRIATIE" : state==State.Recovery ? "ODDYCH - UTOC!" : state==State.Warning ? attack.ToString().ToUpperInvariant() : "FAZA "+(phaseTwo ? "2" : "1");
+            string status=state==State.Transition ? Loc.T("FAZA 2 - PREHRIATIE") : state==State.Recovery ? Loc.T("ODDYCH - UTOC!") : state==State.Warning ? attack.ToString().ToUpperInvariant() : Loc.T("FAZA ")+(phaseTwo ? "2" : "1");
             GUI.Box(new Rect(x,16,420,72),name+"  |  "+status);
             GUI.Box(new Rect(x+12,44,396,16),GUIContent.none);
             Color old=GUI.color; GUI.color=new Color(0.9f,0.25f,0.1f);

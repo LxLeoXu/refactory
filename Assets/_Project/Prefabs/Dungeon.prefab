@@ -57,14 +57,14 @@ MonoBehaviour:
   player: {fileID: 0}
   cameraFollow: {fileID: 0}
   enemyPrefabs:
-  - {fileID: 4152020791366905440, guid: 340e8284bc39fca4c9b5ac825e158bdd, type: 3}
-  - {fileID: 8405586905713582779, guid: 5d93c069aee345b4ebefe212f01c9886, type: 3}
-  - {fileID: 4979247679133478016, guid: f501ba8cc1b12aa42b26f059ccfc36d1, type: 3}
+  - {fileID: 4152020791366905440, guid: 1bbcd3bc5d8d991c1a6736de0fe2ea22, type: 3}
+  - {fileID: 8405586905713582779, guid: a62de27e9aefcd24da59c2802f112218, type: 3}
+  - {fileID: 4979247679133478016, guid: 059160647237425eb9ddbb71b8434139, type: 3}
   - {fileID: 4099685004705891625, guid: afee178ed0d837b4e85e6df403be7d5e, type: 3}
   - {fileID: 1642017655457138705, guid: 51da0556caa6fd9448cc3b88c42dca8b, type: 3}
   bossPrefab: {fileID: 8664894876341164804, guid: 5deadc8d87b717d4eb72be53042a3d12, type: 3}
   enemiesPerRoom: {x: 2, y: 5}
-  chestPrefab: {fileID: 5675448989888532469, guid: a06b8f19047219341aa6d73bb4d5cbb5, type: 3}
+  chestPrefab: {fileID: 5675448989888532469, guid: 9db9f874603e84643a0e3e476ac692e0, type: 3}
   chestChanceInBattle: 0.25
   eliteRoomChance: 0.25
   ruinsRoomChance: 0.2

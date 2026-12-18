@@ -109,6 +109,41 @@ public class BaseStorageChest : MonoBehaviour
         if (IsOpen) SetOpen(false);
     }
 
+    [Min(1)] public int conveyorSlots = 24;
+    public string BeltItem(string filter, bool take)
+    {
+        for (int i=0;i<storedItems.Count;i++)
+        {
+            var stack=storedItems[i];
+            if (stack.amount<=0 || ItemDatabase.Find(stack.itemId)==null ||
+                (!string.IsNullOrEmpty(filter) && filter!=stack.itemId)) continue;
+            if (take && --stack.amount==0) storedItems.RemoveAt(i);
+            return stack.itemId;
+        }
+        return null;
+    }
+
+    public string NextFilter(string current)
+    {
+        int i=string.IsNullOrEmpty(current)?0:storedItems.FindIndex(s=>s.itemId==current)+1;
+        return i>=storedItems.Count || (i==0 && !string.IsNullOrEmpty(current)) ? null : storedItems[i].itemId;
+    }
+
+    // Only incoming conveyor deliveries are capped. Preserve legacy manual stacks.
+    public bool ReceiveBeltItem(string id, bool commit)
+    {
+        foreach (var stack in storedItems)
+        {
+            if (stack.itemId != id) continue;
+            if (stack.amount >= ItemDatabase.StackLimit(id)) return false;
+            if (commit) stack.amount++;
+            return true;
+        }
+        if (storedItems.Count >= conveyorSlots) return false;
+        if (commit) storedItems.Add(new StoredStack {itemId=id,amount=1});
+        return true;
+    }
+
     public int GetStoredCount(string itemId)
     {
         StoredStack stack = storedItems.Find(x => x != null && x.itemId == itemId);
@@ -132,7 +167,7 @@ public class BaseStorageChest : MonoBehaviour
         StoredStack stack = storedItems.Find(x => x != null && x.itemId == itemId);
         if (stack == null || stack.amount <= 0) return 0;
         int moved = inventory.TryAddItem(itemId, Mathf.Min(amount, stack.amount));
-        if (moved == 0) { GameplayFeedback.Show("Batoh je plny"); return 0; }
+        if (moved == 0) { GameplayFeedback.Show(Loc.T("Batoh je plny")); return 0; }
         stack.amount -= moved;
         if (stack.amount == 0) storedItems.Remove(stack);
 
@@ -164,7 +199,7 @@ public class BaseStorageChest : MonoBehaviour
             if (!nearby) return;
             if (!IsOpen)
             {
-                GUI.Box(new Rect(12f, RefactoryUILayout.Height - 171f, 260f, 34f), "[F] SKLAD - otvorit");
+                GUI.Box(new Rect(12f, RefactoryUILayout.Height - 171f, 260f, 34f), Loc.T("[F] SKLAD - otvorit"));
                 return;
             }
 
@@ -173,13 +208,13 @@ public class BaseStorageChest : MonoBehaviour
             Rect panel = new Rect((RefactoryUILayout.Width - width) / 2f, (RefactoryUILayout.Height - height) / 2f, width, height);
             GUILayout.BeginArea(panel, GUI.skin.box);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("BASE STORAGE  |  Inventar <-> Sklad");
-            if (GUILayout.Button("Zavriet [F / ESC]", GUILayout.Width(145f))) SetOpen(false);
+            GUILayout.Label(Loc.T("BASE STORAGE  |  Inventar <-> Sklad"));
+            if (GUILayout.Button(Loc.T("Zavriet [F / ESC]"), GUILayout.Width(145f))) SetOpen(false);
             GUILayout.EndHorizontal();
-            GUILayout.Label("W/S: vyber  |  A: uloz 1  |  D: vyber 1  |  Shift + A/D: vsetko");
+            GUILayout.Label(Loc.T("W/S: vyber  |  A: uloz 1  |  D: vyber 1  |  Shift + A/D: vsetko"));
 
             List<string> ids = GetVisibleItemIds();
-            if (ids.Count == 0) GUILayout.Label("Zatial nemas ziadne predmety. Najprv prines loot z dungeonu.");
+            if (ids.Count == 0) GUILayout.Label(Loc.T("Zatial nemas ziadne predmety. Najprv prines loot z dungeonu."));
             selected = Mathf.Clamp(selected, 0, Mathf.Max(0, ids.Count - 1));
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.ExpandHeight(true));
             for (int i = 0; i < ids.Count; i++)
@@ -187,19 +222,19 @@ public class BaseStorageChest : MonoBehaviour
                 string id = ids[i];
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button((i == selected ? "> " : "  ") + id, GUILayout.MinWidth(95f), GUILayout.ExpandWidth(true))) selected = i;
-                GUILayout.Label("Batoh " + inventory.GetItemCount(id) + "  |  Sklad " + GetStoredCount(id), GUILayout.MinWidth(125f));
+                if (GUILayout.Button((i == selected ? "> " : "  ") + ItemDatabase.DisplayName(id), GUILayout.MinWidth(95f), GUILayout.ExpandWidth(true))) selected = i;
+                GUILayout.Label(Loc.T("Batoh ") + inventory.GetItemCount(id) + Loc.T("  |  Sklad ") + GetStoredCount(id), GUILayout.MinWidth(125f));
                 GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Uloz 1")) Deposit(id, 1);
-                if (GUILayout.Button("Uloz vsetko")) Deposit(id, int.MaxValue);
-                if (GUILayout.Button("Vyber 1")) Withdraw(id, 1);
-                if (GUILayout.Button("Vyber vsetko")) Withdraw(id, int.MaxValue);
+                if (GUILayout.Button(Loc.T("Uloz 1"))) Deposit(id, 1);
+                if (GUILayout.Button(Loc.T("Uloz vsetko"))) Deposit(id, int.MaxValue);
+                if (GUILayout.Button(Loc.T("Vyber 1"))) Withdraw(id, 1);
+                if (GUILayout.Button(Loc.T("Vyber vsetko"))) Withdraw(id, int.MaxValue);
                 GUILayout.EndHorizontal();
                 GUILayout.EndVertical();
             }
             GUILayout.EndScrollView();
-            GUILayout.Label("Sklad v BASE zostava nedotknuty pri smrti. Neulozene veci z vypravy sa riadia RunManagerom.");
+            GUILayout.Label(Loc.T("Sklad v BASE zostava nedotknuty pri smrti. Neulozene veci z vypravy sa riadia RunManagerom."));
             GUILayout.EndArea();
         }
     }

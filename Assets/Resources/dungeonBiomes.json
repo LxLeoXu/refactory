@@ -1,0 +1,255 @@
+{
+  "biomes": [
+    {
+      "id": "industrial_ruins",
+      "title": "Industrial Ruins",
+      "description": "Explore the original factory ruins. Survive ambushes, navigate mazes and salvage supplies.",
+      "resources": "Iron, scrap, crystal, weapon parts, food and research data",
+      "icon": "Ruins",
+      "minimum": 1,
+      "recommended": 1,
+      "ambient": "#FFFFFF",
+      "glow": "#FFB952",
+      "lightStrength": 0,
+      "rooms": [],
+      "weights": [],
+      "chests": [],
+      "enemies": [],
+      "containers": [],
+      "deposits": []
+    },
+    {
+      "id": "crystal_infestation",
+      "title": "Crystal Infestation",
+      "description": "Follow the cyan glow through overgrown production halls. Watch the floor for pulsing anomalies and recover sealed research samples.",
+      "resources": "Crystal shards, charged crystals, ancient circuits and unstable cores",
+      "minimum": 3,
+      "recommended": 3,
+      "icon": "Infestation",
+      "wall": "Wall",
+      "corner": "Corner",
+      "door": "Door",
+      "ambient": "#DCCEFF",
+      "glow": "#57EFFF",
+      "lightStrength": 0.54,
+      "particles": true,
+      "damage": 8,
+      "safeTime": 2.8,
+      "warningTime": 1.1,
+      "activeTime": 0.8,
+      "growthSeconds": 9,
+      "chestChance": 0.32,
+      "enemyChance": 0.26,
+      "enemyShare": 0.85,
+      "rooms": [
+        {
+          "category": "Start",
+          "title": "Crystal Sanctuary",
+          "prop": "Cluster",
+          "floor": "Floor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Battle",
+          "title": "Crystal Chamber",
+          "prop": "Cluster",
+          "floor": "Floor",
+          "anomaly": true,
+          "growth": true,
+          "deposit": true,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Ambush",
+          "title": "Energy Reactor",
+          "prop": "Reactor",
+          "floor": "Floor",
+          "anomaly": true,
+          "growth": false,
+          "deposit": false,
+          "container": false,
+          "pulse": true
+        },
+        {
+          "category": "Ruins",
+          "title": "Infested Factory",
+          "prop": "Equipment",
+          "floor": "Floor",
+          "anomaly": true,
+          "growth": true,
+          "deposit": true,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Elite",
+          "title": "Containment Room",
+          "prop": "Reactor",
+          "floor": "LabFloor",
+          "anomaly": true,
+          "growth": true,
+          "deposit": false,
+          "container": false,
+          "pulse": true
+        },
+        {
+          "category": "Treasure",
+          "title": "Research Vault",
+          "prop": "Equipment",
+          "floor": "LabFloor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": true,
+          "pulse": false
+        },
+        {
+          "category": "Rest",
+          "title": "Crystal Sanctuary",
+          "prop": "Cluster",
+          "floor": "Floor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": true,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Supply",
+          "title": "Abandoned Laboratory",
+          "prop": "Equipment",
+          "floor": "LabFloor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": true,
+          "pulse": false
+        },
+        {
+          "category": "Trap",
+          "title": "Containment Room",
+          "prop": "Reactor",
+          "floor": "LabFloor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Maze",
+          "title": "Abandoned Laboratory",
+          "prop": "Equipment",
+          "floor": "LabFloor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": false,
+          "pulse": false
+        },
+        {
+          "category": "Boss",
+          "title": "Energy Reactor",
+          "prop": "Reactor",
+          "floor": "Floor",
+          "anomaly": false,
+          "growth": false,
+          "deposit": false,
+          "container": false,
+          "pulse": false
+        }
+      ],
+      "weights": [
+        {
+          "id": "worker",
+          "multiplier": 0.32
+        },
+        {
+          "id": "crawler",
+          "multiplier": 0.42
+        },
+        {
+          "id": "drone",
+          "multiplier": 1.8
+        },
+        {
+          "id": "guardian",
+          "multiplier": 2.4
+        },
+        {
+          "id": "mutant",
+          "multiplier": 4
+        },
+        {
+          "id": "overseer",
+          "multiplier": 2
+        }
+      ],
+      "chests": [
+        {
+          "id": "crystal_shard",
+          "weight": 45
+        },
+        {
+          "id": "charged_crystal",
+          "weight": 28
+        },
+        {
+          "id": "ancient_circuit",
+          "weight": 21
+        },
+        {
+          "id": "unstable_core",
+          "weight": 6
+        }
+      ],
+      "enemies": [
+        {
+          "id": "crystal_shard",
+          "weight": 64
+        },
+        {
+          "id": "charged_crystal",
+          "weight": 24
+        },
+        {
+          "id": "ancient_circuit",
+          "weight": 10
+        },
+        {
+          "id": "unstable_core",
+          "weight": 2
+        }
+      ],
+      "deposits": [
+        {
+          "id": "crystal_shard",
+          "weight": 80
+        },
+        {
+          "id": "charged_crystal",
+          "weight": 20
+        }
+      ],
+      "containers": [
+        {
+          "id": "charged_crystal",
+          "weight": 22
+        },
+        {
+          "id": "ancient_circuit",
+          "weight": 63
+        },
+        {
+          "id": "unstable_core",
+          "weight": 15
+        }
+      ]
+    }
+  ]
+}

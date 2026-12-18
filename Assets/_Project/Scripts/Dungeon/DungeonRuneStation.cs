@@ -52,12 +52,12 @@ public sealed class DungeonRuneStation : MonoBehaviour
         if (used || !RefactoryUILayout.CanDraw(this) || !InReach(target) || !room.IsCleared) return false;
         if (!FactoryPrototypeResearch.IsUnlocked(prototype))
         {
-            feedback = "Najprv vyskumaj vo factory"; feedbackUntil = Time.time + 3f; return false;
+            feedback = Loc.T("Najprv vyskumaj vo factory"); feedbackUntil = Time.time + 3f; return false;
         }
         var weapons = target.GetComponent<FactoryWeapons>();
         if (weapons == null || !weapons.IssuePrototype(prototype))
-        { feedback = "Tento prototyp uz mas alebo nie je dostupny"; feedbackUntil = Time.time + 3f; return false; }
-        feedback = "Prototyp do konca vypravy";
+        { feedback = Loc.T("Tento prototyp uz mas alebo nie je dostupny"); feedbackUntil = Time.time + 3f; return false; }
+        feedback = Loc.T("Prototyp do konca vypravy");
         used = true;
         feedbackUntil = Time.time + 3f;
         return true;
@@ -68,10 +68,10 @@ public sealed class DungeonRuneStation : MonoBehaviour
         if (!RefactoryUILayout.CanDraw(this) || !InReach(player) || Camera.main == null) return;
         var point = Camera.main.WorldToScreenPoint(transform.position);
         if (point.z <= 0) return;
-        string label = Time.time < feedbackUntil ? feedback : used ? "Stanica vycerpana"
-            : !room.IsCleared ? "Najprv poraz nepriatelov"
-            : !FactoryPrototypeResearch.IsUnlocked(prototype) ? FactoryWeapons.WeaponName(prototype) + " - vyskum vo factory"
-            : "[F] " + FactoryWeapons.WeaponName(prototype) + " (vyprava)";
+        string label = Time.time < feedbackUntil ? feedback : used ? Loc.T("Stanica vycerpana")
+            : !room.IsCleared ? Loc.T("Najprv poraz nepriatelov")
+            : !FactoryPrototypeResearch.IsUnlocked(prototype) ? FactoryWeapons.WeaponName(prototype) + Loc.T(" - vyskum vo factory")
+            : "[F] " + FactoryWeapons.WeaponName(prototype) + Loc.T(" (vyprava)");
         using (RefactoryUILayout.Begin(this))
         {
             float x = point.x / RefactoryUILayout.Scale;

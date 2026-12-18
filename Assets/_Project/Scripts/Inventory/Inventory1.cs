@@ -55,6 +55,31 @@ public class Inventory : MonoBehaviour
         foreach(var item in items) if(item!=null && item.amount>0) copy.Add(new InventoryItem{itemId=item.itemId,amount=item.amount});
         return copy;
     }
+    // Publish a single inventory change only after every stack and the world edit succeed.
+    public bool TryBuildExchange(Dictionary<string,int> costs, Dictionary<string,int> returns, Func<bool> commit)
+    {
+        if (!PlanExchange(costs,null,0,out var plan)) return false;
+        foreach (var pair in returns)
+            if (pair.Value<=0 || ItemDatabase.Find(pair.Key)==null ||
+                AddTo(plan,pair.Key,pair.Value,Mathf.Max(1,capacity))!=pair.Value) return false;
+        if (!commit()) return false;
+        items=plan;
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
+
+    public bool TryReturnBelt(int scrap, string id, int quantity)
+    {
+        if (scrap < 0 || quantity < 0 || (quantity > 0 && string.IsNullOrEmpty(id))) return false;
+        var plan = Copy();
+        int slots = Mathf.Max(1,capacity);
+        if (scrap > 0 && AddTo(plan,"scrap",scrap,slots) != scrap) return false;
+        if (quantity > 0 && AddTo(plan,id,quantity,slots) != quantity) return false;
+        items = plan;
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
+
     public int TryAddItem(string id,int amount)
     {
         if(string.IsNullOrWhiteSpace(id)||amount<=0)return 0;

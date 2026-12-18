@@ -13,9 +13,13 @@ public class PlayerStats : MonoBehaviour, IDamageable
     [Header("Hlad")]
     public float maxHunger = 100f;
     [Tooltip("0.4 = prázdny hlad za cca 4 minúty")]
-    public float hungerDrainPerSecond = 0.4f;
+    [Min(0)] public float hungerDrainPerSecond = 0.4f;
     [Tooltip("Damage za sekundu, keď je hlad na nule")]
-    public float starvationDamagePerSecond = 2f;
+    [Min(0)] public float starvationDamagePerSecond = 2f;
+    [Range(0, 1)] public float baseHungerMultiplier = 0f;
+    [Range(0, 1)] public float baseStarvationMultiplier = 0f;
+    RunManager run;
+    void Start() { run = FindFirstObjectByType<RunManager>(); }
 
     [Header("Smrť")]
     public bool restartOnDeath = true;
@@ -52,15 +56,21 @@ public class PlayerStats : MonoBehaviour, IDamageable
     {
         if (IsDead) return;
 
+        bool atBase = run != null && !run.IsInDungeon;
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
         if (Hunger > 0f)
         {
-            Hunger = Mathf.Max(0f, Hunger - hungerDrainPerSecond * Time.deltaTime);
+            float drain = hungerDrainPerSecond * (atBase ? baseHungerMultiplier : 1f);
+            if (drain <= 0f) return;
+            Hunger = Mathf.Max(0f, Hunger - drain * dt);
             OnHungerChanged?.Invoke(Hunger, maxHunger);
         }
         else
         {
             // hladuje, pomaly stráca zdravie (bez blikania a bez nezraniteľnosti)
-            Damage(starvationDamagePerSecond * Time.deltaTime);
+            float loss = starvationDamagePerSecond * (atBase ? baseStarvationMultiplier : 1f);
+            if (loss > 0f) Damage(loss * dt);
         }
     }
 
@@ -83,6 +93,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
     public void Heal(float amount)
     {
         if (IsDead) return;
+        if(Health<maxHealth && amount>0){GJGameMusic.Play(SoundCue.Heal);RefactoryCombatFeelV030.Fx(transform.position,Color.green,5);}
         Health = Mathf.Min(maxHealth, Health + amount);
         OnHealthChanged?.Invoke(Health, maxHealth);
     }
@@ -90,6 +101,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
     public void Eat(float amount)
     {
         if (IsDead) return;
+        if(Hunger<maxHunger && amount>0){GJGameMusic.Play(SoundCue.Eat);RefactoryCombatFeelV030.Fx(transform.position,Color.yellow,4);}
         Hunger = Mathf.Min(maxHunger, Hunger + amount);
         OnHungerChanged?.Invoke(Hunger, maxHunger);
     }
@@ -108,6 +120,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
     void Die()
     {
         IsDead = true;
+        RefactoryCombatFeelV030.Fx(transform.position,new Color(1,.5f,.28f),9);
         OnDied?.Invoke();
 
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
@@ -151,16 +164,13 @@ public class PlayerStats : MonoBehaviour, IDamageable
     {
         if (sr == null) yield break;
 
-        float end = Time.time + invulnerabilityTime;
-        bool faded = false;
-
-        while (Time.time < end)
+        if(PolishOptions.Reduced)yield break;
+        float start=Time.time;
+        while(Time.time-start<.22f)
         {
-            faded = !faded;
-            sr.color = faded ? new Color(baseColor.r, baseColor.g, baseColor.b, 0.35f) : baseColor;
-            yield return new WaitForSeconds(0.08f);
+            sr.color=Color.Lerp(new Color(1,.64f,.52f,.83f),baseColor,(Time.time-start)/.22f);
+            yield return null;
         }
-
-        sr.color = baseColor;
+        sr.color=baseColor;
     }
 }

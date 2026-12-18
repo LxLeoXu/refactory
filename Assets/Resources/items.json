@@ -103,6 +103,18 @@
       "maxStack": 1,
       "description": "Factory zbran z predchadzajucej verzie; nove prototypy vydavaju terminaly.",
       "rarity": 2
-    }
+    },
+    {"id": "canned_food", "name": "Canned Food", "type": "Consumable", "maxStack": 8, "rarity": 0, "description": "Konzerva na dlhsie vypravy.", "hungerRestore": 25, "healthRestore": 0},
+    {"id": "energy_bar", "name": "Energy Bar", "type": "Consumable", "maxStack": 10, "rarity": 1, "description": "Rychle obcerstvenie.", "hungerRestore": 18, "healthRestore": 3},
+    {"id": "mushroom", "name": "Mushroom", "type": "Consumable", "maxStack": 20, "rarity": 0, "description": "Jedla huba. Surovina na vyrobu jedla.", "hungerRestore": 8, "healthRestore": 0},
+    {"id": "food_ration", "name": "Food Ration", "type": "Consumable", "maxStack": 6, "rarity": 1, "description": "Syta porcia do dungeonu.", "hungerRestore": 45, "healthRestore": 5},
+    {"id": "nutrient_pack", "name": "Nutrient Pack", "type": "Consumable", "maxStack": 4, "rarity": 2, "description": "Koncentrovana vyziva a liecenie.", "hungerRestore": 65, "healthRestore": 15},
+    {"id": "biomass", "name": "Biomass", "type": "Material", "maxStack": 50, "rarity": 0, "description": "Biomasa na vyrobu vyzivneho gelu v hydroponike."},
+    {"id": "research_data", "name": "Research Data", "type": "Material", "maxStack": 25, "rarity": 2, "description": "Take to the Research Laboratory and press L to convert to RP."},
+    {"id": "nutrient_gel", "name": "Nutrient Gel", "type": "Material", "maxStack": 20, "rarity": 1, "description": "Koncentrovany vyzivny gel. Surovina na dalsie spracovanie."},
+    {"id": "crystal_shard", "name": "Crystal Shard", "type": "Material", "maxStack": 50, "rarity": 1, "description": "A splinter from a violet deposit. Crafting use planned for a future update."},
+    {"id": "charged_crystal", "name": "Charged Crystal", "type": "Material", "maxStack": 25, "rarity": 2, "description": "A cyan mineral that holds a residual charge. Crafting use planned for a future update."},
+    {"id": "ancient_circuit", "name": "Ancient Circuit", "type": "Material", "maxStack": 20, "rarity": 2, "description": "A sealed logic board recovered from an abandoned laboratory. Crafting use planned for a future update."},
+    {"id": "unstable_core", "name": "Unstable Core", "type": "Material", "maxStack": 8, "rarity": 3, "description": "A rare pulsing reactor fragment from a containment vault. Crafting use planned for a future update."}
   ]
 }

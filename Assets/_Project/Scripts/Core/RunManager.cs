@@ -9,6 +9,7 @@ public class RunManager : MonoBehaviour
     public PlayerStats playerStats;
     public Inventory inventory;
     public DungeonGenerator dungeon;
+    DungeonBiomes biomes;
     public CameraFollow cameraFollow;
     public CraftingUI craftingUI;
 
@@ -30,7 +31,7 @@ public class RunManager : MonoBehaviour
     {
         // Resolve before ANY Start callback, even when the scene reference is empty.
         if (dungeon == null) dungeon = FindFirstObjectByType<DungeonGenerator>();
-        if (dungeon != null) dungeon.generateOnStart = false;
+        if (dungeon != null){dungeon.generateOnStart=false;biomes=dungeon.GetComponent<DungeonBiomes>();}
     }
 
     void Start()
@@ -88,9 +89,19 @@ public class RunManager : MonoBehaviour
         }
     }
 
+    public event System.Action BeforeLeaveBase;
+
     public void StartRun()
     {
         if (inDungeon || playerStats.IsDead) return;
+        if(biomes && biomes.isActiveAndEnabled){biomes.Show();return;}
+        Depart(null);
+    }
+    internal void Depart(string id)
+    {
+        if(inDungeon || playerStats.IsDead)return;
+        if(biomes && biomes.isActiveAndEnabled && !biomes.Select(id))return;
+        BeforeLeaveBase?.Invoke();
         SnapshotInventory();
         inDungeon = true;
         bossRoom = null;
@@ -139,15 +150,19 @@ public class RunManager : MonoBehaviour
     {
         if (died) KeepHalfOfRunLoot();
         player.GetComponent<FactoryWeapons>()?.EndPrototype();
+        if(biomes)biomes.EndRun();
         inDungeon = false;
         returnTime = -1f;
+        if(bossRoom && bossRoom.Prizes!=null)bossRoom.Prizes.Transfer(bossRoom.Overmind.save.rewards.QueueBoss);
         bossRoom = null;
         playerStats.RespawnInBase();
         player.position = baseSpawn.position;
+        RefactoryCombatFeelV030.Fx(player.position,Color.cyan,7);
         if (cameraFollow != null)
         {
             Vector2 center = baseSpawn.position;
             cameraFollow.SetBounds(center - baseRoomSize / 2f, center + baseRoomSize / 2f);
+            cameraFollow.SnapToTarget();
         }
         if (craftingUI != null) craftingUI.enabled = true;
         foreach (Transform child in dungeon.transform)
@@ -167,17 +182,17 @@ public class RunManager : MonoBehaviour
             float x = (RefactoryUILayout.Width - w) * 0.5f;
             if (!inDungeon)
             {
-                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "VYPRAVA DO DUNGEONU"))
+                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), Loc.T("VYPRAVA DO DUNGEONU")))
                     StartRun();
             }
             else if (bossRoom != null && bossRoom.IsCleared && !playerStats.IsDead)
             {
-                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "NAVRAT DO BASE (100% LOOT)"))
+                if (GUI.Button(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), Loc.T("NAVRAT DO BASE (100% LOOT)")))
                     FinishRun();
             }
             else if (playerStats.IsDead)
             {
-                GUI.Box(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), "Zomrel si! Navrat do BASE...");
+                GUI.Box(new Rect(x, RefactoryUILayout.Height - 120f, w, 45f), Loc.T("Zomrel si! Navrat do BASE..."));
             }
         }
     }

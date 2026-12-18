@@ -91,6 +91,9 @@
   ,
     {"id":"factory_scrap_shotgun_recipe","name":"Scrap Shotgun","ingredients":[{"itemId":"scrap","amount":8},{"itemId":"weapon_part","amount":1},{"itemId":"metal_plate","amount":1}],"resultItemId":"factory_scrap_shotgun","resultAmount":1},
     {"id":"factory_crystal_rifle_recipe","name":"Crystal Rifle","ingredients":[{"itemId":"crystal","amount":4},{"itemId":"weapon_part","amount":2},{"itemId":"metal_plate","amount":2}],"resultItemId":"factory_crystal_rifle","resultAmount":1},
-    {"id":"factory_furnace_cannon_recipe","name":"Furnace Cannon","ingredients":[{"itemId":"weapon_part","amount":3},{"itemId":"metal_plate","amount":4},{"itemId":"crystal","amount":2}],"resultItemId":"factory_furnace_cannon","resultAmount":1}
+    {"id":"factory_furnace_cannon_recipe","name":"Furnace Cannon","ingredients":[{"itemId":"weapon_part","amount":3},{"itemId":"metal_plate","amount":4},{"itemId":"crystal","amount":2}],"resultItemId":"factory_furnace_cannon","resultAmount":1},
+    {"id": "energy_bar_recipe", "name": "Energy Bar", "ingredients": [{"itemId": "mushroom", "amount": 3}], "resultItemId": "energy_bar", "resultAmount": 1},
+    {"id": "food_ration_recipe", "name": "Food Ration", "ingredients": [{"itemId": "canned_food", "amount": 1}, {"itemId": "mushroom", "amount": 2}], "resultItemId": "food_ration", "resultAmount": 1},
+    {"id": "nutrient_pack_recipe", "name": "Nutrient Pack", "ingredients": [{"itemId": "food_ration", "amount": 1}, {"itemId": "energy_bar", "amount": 1}, {"itemId": "crystal", "amount": 1}], "resultItemId": "nutrient_pack", "resultAmount": 1}
   ]
 }

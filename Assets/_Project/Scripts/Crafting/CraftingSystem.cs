@@ -71,11 +71,11 @@ public class CraftingSystem : MonoBehaviour
 
     public string GetBlockReason(CraftingRecipe recipe, bool resourcesOnly = false)
     {
-        if(inventory==null)return "Inventar nie je dostupny";
+        if(inventory==null)return Loc.T("Inventar nie je dostupny");
         if(!RecipeRules.Validate(recipe,out var costs,out var error))return error;
         foreach(var cost in costs)
-            if(!inventory.HasItem(cost.Key,cost.Value))return "Chyba: "+ItemDatabase.DisplayName(cost.Key)+" ("+inventory.GetItemCount(cost.Key)+"/"+cost.Value+")";
-        return inventory.CanExchange(costs,recipe.resultItemId,resourcesOnly?0:recipe.resultAmount)?null:"Nedostatok miesta v batohu";
+            if(!inventory.HasItem(cost.Key,cost.Value))return Loc.T("Chyba: ")+ItemDatabase.DisplayName(cost.Key)+" ("+inventory.GetItemCount(cost.Key)+"/"+cost.Value+")";
+        return inventory.CanExchange(costs,recipe.resultItemId,resourcesOnly?0:recipe.resultAmount)?null:Loc.T("Nedostatok miesta v batohu");
     }
     public bool CanCraft(CraftingRecipe recipe) => GetBlockReason(recipe)==null;
     public bool ResearchPrototype(CraftingRecipe recipe)
@@ -85,7 +85,7 @@ public class CraftingSystem : MonoBehaviour
         if(reason!=null){GameplayFeedback.Show(reason);return false;}
         RecipeRules.Validate(recipe,out var costs,out _);
         if(!inventory.TryExchange(costs,null,0))return false;
-        FactoryPrototypeResearch.Unlock(type);GameplayFeedback.Show("Vyskum dokonceny: "+recipe.name);return true;
+        FactoryPrototypeResearch.Unlock(type);GameplayFeedback.Show(Loc.T("Vyskum dokonceny: ")+Loc.T(recipe.name));return true;
     }
     public bool Craft(CraftingRecipe recipe)
     {
@@ -93,6 +93,6 @@ public class CraftingSystem : MonoBehaviour
         if(reason!=null){GameplayFeedback.Show(reason);return false;}
         RecipeRules.Validate(recipe,out var costs,out _);
         if(!inventory.TryExchange(costs,recipe.resultItemId,recipe.resultAmount))return false;
-        GameplayFeedback.Show("Vyrobene: "+ItemDatabase.DisplayName(recipe.resultItemId)+" x"+recipe.resultAmount);return true;
+        GameplayFeedback.Show(Loc.T("Vyrobene: ")+ItemDatabase.DisplayName(recipe.resultItemId)+" x"+recipe.resultAmount);return true;
     }
 }

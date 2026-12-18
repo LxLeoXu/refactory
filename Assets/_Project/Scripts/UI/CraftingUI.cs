@@ -35,7 +35,7 @@ public class CraftingUI : MonoBehaviour
 
             float width = Mathf.Min(440f, RefactoryUILayout.Width - 20f);
             Rect area = RefactoryUILayout.Centered(width, 490f);
-            GUI.Box(area, "CRAFTING  (C - close)");
+            GUI.Box(area, Loc.T("CRAFTING  (C - close)"));
 
             GUILayout.BeginArea(new Rect(area.x + 12, area.y + 27, area.width - 24, area.height - 39));
             if (crafting == null || crafting.inventory == null)
@@ -48,13 +48,13 @@ public class CraftingUI : MonoBehaviour
             }
             else
             {
-                GUILayout.Label("Prototypy zbrani: [F] pri Assembleri vo factory.");
+                GUILayout.Label(Loc.T("Prototypy zbrani: [F] pri Assembleri vo factory."));
                 scroll = GUILayout.BeginScrollView(scroll);
                 foreach (CraftingRecipe recipe in crafting.recipes)
                 {
                     if (recipe == null || FactoryPrototypeResearch.TryType(recipe.resultItemId, out _)) continue;
                     GUILayout.BeginVertical(GUI.skin.box);
-                    GUILayout.Label(string.IsNullOrEmpty(recipe.name) ? recipe.id : recipe.name);
+                    GUILayout.Label(string.IsNullOrEmpty(recipe.name) ? recipe.id : Loc.T(recipe.name));
                     if (recipe.ingredients != null)
                     {
                         foreach (RecipeIngredient ingredient in recipe.ingredients)
@@ -64,10 +64,10 @@ public class CraftingUI : MonoBehaviour
                             GUILayout.Label("  " + ItemDatabase.DisplayName(ingredient.itemId) + ": " + owned + "/" + ingredient.amount);
                         }
                     }
-                    GUILayout.Label("Vysledok: " + ItemDatabase.DisplayName(recipe.resultItemId) + " x" + recipe.resultAmount);
+                    GUILayout.Label(Loc.T("Vysledok: ") + ItemDatabase.DisplayName(recipe.resultItemId) + " x" + recipe.resultAmount);
                     bool canCraft = crafting.CanCraft(recipe);
                     GUI.enabled = canCraft;
-                    if (GUILayout.Button(canCraft ? "VYROBIT" : crafting.GetBlockReason(recipe), GUILayout.Height(30)))
+                    if (GUILayout.Button(canCraft ? Loc.T("VYROBIT") : crafting.GetBlockReason(recipe), GUILayout.Height(30)))
                         crafting.Craft(recipe);
                     GUI.enabled = true;
                     GUILayout.EndVertical();

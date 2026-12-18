@@ -53,16 +53,16 @@ public class FactoryWeaponForge : MonoBehaviour
             if (!showMenu)
             {
                 GUI.Box(new Rect((RefactoryUILayout.Width - 320f) * 0.5f, 350f, 320f, 35f),
-                    "[F] Factory - vyskum prototypov");
+                    Loc.T("[F] Factory - vyskum prototypov"));
                 return;
             }
 
             float width = Mathf.Min(390f, RefactoryUILayout.Width - 20f);
             float h = Mathf.Min(420f, RefactoryUILayout.Height - 30f);
             Rect area = RefactoryUILayout.Centered(width, h);
-            GUI.Box(area, "VYSKUM PROTOTYPOV  [F] zavriet");
+            GUI.Box(area, Loc.T("VYSKUM PROTOTYPOV  [F] zavriet"));
             GUILayout.BeginArea(new Rect(area.x + 12f, area.y + 30f, area.width - 24f, area.height - 42f));
-            GUILayout.Label("Vyrob suciastky v strojoch a odomkni plan.\nTerminal v dungeone vyda zbran na jednu vypravu.");
+            GUILayout.Label(Loc.T("Vyrob suciastky v strojoch a odomkni plan.\nTerminal v dungeone vyda zbran na jednu vypravu."));
             scroll = GUILayout.BeginScrollView(scroll);
             foreach (string id in weaponRecipes)
             {
@@ -73,17 +73,17 @@ public class FactoryWeaponForge : MonoBehaviour
                     continue;
                 }
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(recipe.name);
+                GUILayout.Label(Loc.T(recipe.name));
                 foreach (RecipeIngredient ingredient in recipe.ingredients)
                     if (ingredient != null)
                         GUILayout.Label(ItemDatabase.DisplayName(ingredient.itemId) + ": " + crafting.inventory.GetItemCount(ingredient.itemId) + "/" + ingredient.amount);
                 FactoryPrototypeResearch.TryType(recipe.resultItemId, out var type);
-                GUILayout.Label(type == FactoryWeapons.WeaponType.ScrapShotgun ? "Terminaly: zelena / zlta - brokovnica"
-                    : type == FactoryWeapons.WeaponType.CrystalRifle ? "Terminaly: modra / fialova - puska" : "Terminaly: oranzova / cervena - delo");
+                GUILayout.Label(type == FactoryWeapons.WeaponType.ScrapShotgun ? Loc.T("Terminaly: zelena / zlta - brokovnica")
+                    : type == FactoryWeapons.WeaponType.CrystalRifle ? Loc.T("Terminaly: modra / fialova - puska") : Loc.T("Terminaly: oranzova / cervena - delo"));
                 bool unlocked = FactoryPrototypeResearch.IsUnlocked(type);
                 bool canCraft = !unlocked && crafting.GetBlockReason(recipe,true)==null;
                 GUI.enabled = canCraft;
-                if (GUILayout.Button(unlocked ? "PLAN ODOMKNUTY" : canCraft ? "VYSKUMAT PROTOTYP" : crafting.GetBlockReason(recipe,true), GUILayout.Height(26f)))
+                if (GUILayout.Button(unlocked ? Loc.T("PLAN ODOMKNUTY") : canCraft ? Loc.T("VYSKUMAT PROTOTYP") : crafting.GetBlockReason(recipe,true), GUILayout.Height(26f)))
                     crafting.ResearchPrototype(recipe);
                 GUI.enabled = true;
                 GUILayout.EndVertical();

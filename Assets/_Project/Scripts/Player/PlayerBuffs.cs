@@ -156,7 +156,7 @@ public class PlayerBuffs : MonoBehaviour
             float width = 225f;
             float x = 10f;
             float y = 160f;
-            GUI.Box(new Rect(x, y, width, 27f + active.Count * 23f), "ACTIVE BUFFS");
+            GUI.Box(new Rect(x, y, width, 27f + active.Count * 23f), Loc.T("ACTIVE BUFFS"));
             int line = 0;
             foreach (var entry in active)
             {

@@ -142,7 +142,7 @@ public class FactoryWeapons : MonoBehaviour
             return false;
         }
         equipped = type;
-        Notify("Zbran: " + WeaponName(type));
+        Notify(Loc.T("Zbran: ") + WeaponName(type));
         return true;
     }
 
@@ -183,6 +183,7 @@ public class FactoryWeapons : MonoBehaviour
 
         float cooldown = Mathf.Max(0.07f, controller.fireRate * rateMultiplier);
         nextShotTime = Time.time + cooldown;
+        controller.PresentShot();
         float baseDamage = GetBaseDamage();
 
         for (int i = 0; i < pelletCount; i++)
@@ -244,10 +245,10 @@ public class FactoryWeapons : MonoBehaviour
     {
         switch (w)
         {
-            case WeaponType.ScrapShotgun: return "Scrap Shotgun";
-            case WeaponType.CrystalRifle: return "Crystal Rifle";
-            case WeaponType.FurnaceCannon: return "Furnace Cannon";
-            default: return "Starter";
+            case WeaponType.ScrapShotgun: return Loc.T("Scrap Shotgun");
+            case WeaponType.CrystalRifle: return Loc.T("Crystal Rifle");
+            case WeaponType.FurnaceCannon: return Loc.T("Furnace Cannon");
+            default: return Loc.T("Starter");
         }
     }
 
@@ -267,12 +268,12 @@ public class FactoryWeapons : MonoBehaviour
             float w = 260f;
             float x = Mathf.Max(10f, RefactoryUILayout.Width - w - 10f);
             float y = Mathf.Max(10f, RefactoryUILayout.Height - 248f);
-            GUI.Box(new Rect(x, y, w, 160f), "FACTORY WEAPONS");
-            GUI.Label(new Rect(x + 10f, y + 25f, w - 20f, 23f), (HasPrototype ? "VYPRAVA: " : "Zbran: ") + WeaponName(equipped));
-            GUI.Label(new Rect(x + 10f, y + 48f, w - 20f, 20f), "[0] Starter");
-            GUI.Label(new Rect(x + 10f, y + 68f, w - 20f, 20f), "[4] Scrap Shotgun " + (Owns(WeaponType.ScrapShotgun) ? "OK" : "LOCK"));
-            GUI.Label(new Rect(x + 10f, y + 88f, w - 20f, 20f), "[5] Crystal Rifle " + (Owns(WeaponType.CrystalRifle) ? "OK" : "LOCK"));
-            GUI.Label(new Rect(x + 10f, y + 108f, w - 20f, 20f), "[6] Furnace Cannon " + (Owns(WeaponType.FurnaceCannon) ? "OK" : "LOCK"));
+            GUI.Box(new Rect(x, y, w, 160f), Loc.T("FACTORY WEAPONS"));
+            GUI.Label(new Rect(x + 10f, y + 25f, w - 20f, 23f), (HasPrototype ? Loc.T("VYPRAVA: ") : Loc.T("Zbran: ")) + WeaponName(equipped));
+            GUI.Label(new Rect(x + 10f, y + 48f, w - 20f, 20f), Loc.T("[0] Starter"));
+            GUI.Label(new Rect(x + 10f, y + 68f, w - 20f, 20f), Loc.T("[4] Scrap Shotgun ") + (Owns(WeaponType.ScrapShotgun) ? "OK" : Loc.T("LOCK")));
+            GUI.Label(new Rect(x + 10f, y + 88f, w - 20f, 20f), Loc.T("[5] Crystal Rifle ") + (Owns(WeaponType.CrystalRifle) ? "OK" : Loc.T("LOCK")));
+            GUI.Label(new Rect(x + 10f, y + 108f, w - 20f, 20f), Loc.T("[6] Furnace Cannon ") + (Owns(WeaponType.FurnaceCannon) ? "OK" : Loc.T("LOCK")));
             if (Time.unscaledTime < notificationUntil)
                 GUI.Label(new Rect(x + 10f, y + 133f, w - 20f, 20f), notification);
         }

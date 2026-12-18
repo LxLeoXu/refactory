@@ -19,12 +19,6 @@ public class FactoryMachineAnimator : MonoBehaviour
     FactoryMachine machine;
     Vector3 steamStart;
 
-    // Cita existujuce privatne polia. Nepotrebuje upravy FactoryMachine.cs.
-    static readonly FieldInfo ProducingField = typeof(FactoryMachine).GetField(
-        "isProducing", BindingFlags.Instance | BindingFlags.NonPublic);
-    static readonly FieldInfo ReadyField = typeof(FactoryMachine).GetField(
-        "isReady", BindingFlags.Instance | BindingFlags.NonPublic);
-
     void Awake()
     {
         machine = GetComponent<FactoryMachine>();
@@ -35,22 +29,21 @@ public class FactoryMachineAnimator : MonoBehaviour
     void Update()
     {
         if (machine == null) return;
-        bool running = ProducingField != null && (bool)ProducingField.GetValue(machine);
-        bool ready = ReadyField != null && (bool)ReadyField.GetValue(machine);
-        float beat = (Mathf.Sin(Time.time * animationSpeed * 2.5f) + 1f) * 0.5f;
-
+        bool running=machine.IsProducing && !machine.PowerPaused;
+        bool ready=machine.IsReady;
+        float beat=PolishOptions.Reduced?.55f:(Mathf.Sin(Time.time*animationSpeed)+1)*.5f;
         // Ozubene koliesko sa kruti iba pri vyrobe.
         if (gearRenderer != null)
         {
             gearRenderer.enabled = running;
-            if (running)
+            if (running && !PolishOptions.Reduced)
                 gearRenderer.transform.Rotate(0f, 0f, -gearDegreesPerSecond * Time.deltaTime);
         }
 
         // Jemny oblak pary nad pracovnym strojom.
         if (steamRenderer != null)
         {
-            steamRenderer.enabled = running;
+            steamRenderer.enabled = running && !PolishOptions.Reduced;
             if (running)
             {
                 float wave = Mathf.Repeat(Time.time * 0.7f, 1f);

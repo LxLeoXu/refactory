@@ -38,8 +38,13 @@ public class Projectile : MonoBehaviour
     }
 
     // každý fyzikálny krok vynúti konštantnú rýchlosť, nič ho nespomalí ani nezastaví
+    float nextDust;
     void FixedUpdate()
     {
+        if(Time.time>=nextDust && !PolishOptions.Reduced){
+            nextDust=Time.time+.055f;
+            RefactoryCombatFeelV030.Fx(transform.position,Color.cyan,1);
+        }
         if (rb != null)
             rb.linearVelocity = velocity;
     }

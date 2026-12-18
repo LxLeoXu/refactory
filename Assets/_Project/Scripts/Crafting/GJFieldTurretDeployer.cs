@@ -187,8 +187,8 @@ public class GJFieldTurretDeployer : MonoBehaviour
             if (!showHint || inventory == null || RoomAt(transform.position) == null) return;
             turrets.RemoveAll(t => t == null);
             string id = ActualScrapId();
-            string label = "[Q] Mini Turret (" + scrapCost + " Scrap)   " +
-                inventory.GetItemCount(id) + " Scrap   " + turrets.Count + "/" + maximumActiveTurrets;
+            string label = Loc.T("[Q] Mini Turret (") + scrapCost + " " + Loc.T("Scrap") + ")   " +
+                inventory.GetItemCount(id) + Loc.T(" Scrap   ") + turrets.Count + "/" + maximumActiveTurrets;
             Rect rect = new Rect(Mathf.Max(5f, (RefactoryUILayout.Width - 290f) / 2f),
                 RefactoryUILayout.Height - 42f, 290f, 26f);
             GUI.Box(rect, label);

@@ -3,10 +3,13 @@ using UnityEngine;
 
 public enum RoomType { Start, Normal, Boss }
 
-public class Room : MonoBehaviour
+public partial class Room : MonoBehaviour
 {
     public Vector2Int gridPos;
     public RoomType type;
+    internal BossExpansion Overmind;
+    internal int BossLevel;
+    internal OvermindRules.Cache Prizes;
     public bool IsCleared { get; private set; }
 
     const float WallThickness = 1f;
@@ -126,6 +129,7 @@ public class Room : MonoBehaviour
 
         if (entered) return;
         entered = true;
+        if(Variation!=null && type!=RoomType.Boss)GameplayFeedback.Show(Variation.title);
 
         if (type == RoomType.Start)
         {
@@ -141,6 +145,7 @@ public class Room : MonoBehaviour
 
     void Update()
     {
+        TickBiome();
         if (!locked) return;
 
         alive.RemoveAll(e => e == null);
@@ -148,7 +153,8 @@ public class Room : MonoBehaviour
         {
             IsCleared = true;
             Lock(false);
-            GameplayFeedback.Show(type == RoomType.Boss ? "BOSS PORAZENY - vyzdvihni odmenu, potom sa vrat do factory" : "Miestnost vycistena");
+            GJGameMusic.Play(SoundCue.Door,transform.position);
+            GameplayFeedback.Show(type == RoomType.Boss ? Loc.T("BOSS PORAZENY - vyzdvihni odmenu, potom sa vrat do factory") : Loc.T("Miestnost vycistena"));
         }
     }
 
@@ -162,12 +168,22 @@ public class Room : MonoBehaviour
     void Lock(bool state)
     {
         locked = state;
+        for(int i=0;i<4;i++)if(thresholds[i])thresholds[i].color=state?new Color(1,.4f,.26f):new Color(.43f,1,.9f);
         for (int i = 0; i < 4; i++)
             if (connected[i]) doors[i].SetActive(state);
     }
 
+    EnemyExpansion expansion;
+    int expedition;
+    bool eliteRoom;
+    readonly Collider2D[] contacts=new Collider2D[12];
+    public void SetExpansion(EnemyExpansion pack,int level,bool elite)
+    {
+        expansion=pack;expedition=level;eliteRoom=elite;
+    }
     void SpawnEnemies(Transform player)
     {
+        if(type==RoomType.Boss && Overmind){alive.Add(Overmind.Spawn(this));return;}
         if (type == RoomType.Boss && bossPrefab != null)
         {
             Spawn(bossPrefab, Vector2.zero);
@@ -180,6 +196,21 @@ public class Room : MonoBehaviour
         if(validPrefabs.Count==0) return;
         Physics2D.SyncTransforms();
 
+        RoomRoutes routes=null;
+        var stats=player.GetComponentInParent<PlayerStats>();
+        if(expansion && expansion.Roster!=null && stats)
+        {
+            routes=new RoomRoutes(transform.position,size);
+            foreach(var col in GetComponentsInChildren<Collider2D>())
+                if(col.enabled && !col.isTrigger)
+                {
+                    if(growth && col.gameObject==growth.gameObject)routes.BlockGrowth(col.bounds.min,col.bounds.max);
+                    else routes.Block(col.bounds.min,col.bounds.max);
+                }
+            routes.Track(player.position,Time.time);
+            if(growth){activeRoutes=routes;visitor=player;}
+        }
+        bool eliteUsed=false;
         int count = Random.Range(enemyRange.x, enemyRange.y + 1);
         if (type == RoomType.Boss) count *= 2;
 
@@ -188,31 +219,47 @@ public class Room : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
+            var variant=routes==null?null:(Biome?.roster??expansion.Roster).Pick(expedition,eliteRoom,eliteUsed,Random.value,Random.value);
             Vector2 pos = Vector2.zero;
             bool found=false;
             for (int tries = 0; tries < 40; tries++)
             {
                 pos = new Vector2(Random.Range(-mx, mx), Random.Range(-my, my));
                 float dist = Vector2.Distance((Vector2)transform.position + pos, player.position);
-                if (dist > 4f && IsSpawnPositionClear(pos)) { found=true; break; }
+                if (dist>4f && AvoidAnomaly(pos) && (routes==null || routes.Reachable(transform.TransformPoint(pos))) && IsSpawnPositionClear(pos)) { found=true; break; }
             }
-            if(found) Spawn(validPrefabs[Random.Range(0, validPrefabs.Count)], pos);
+            if(!found)continue;
+            GameObject unit;
+            if(variant==null)unit=Spawn(validPrefabs[Random.Range(0,validPrefabs.Count)],pos);
+            else
+            {
+                unit=Spawn(expansion.template,pos);
+                unit.GetComponent<Enemy>().Configure(expansion,variant,expedition,routes,stats.transform,stats);
+                eliteUsed|=variant.elite;
+            }
+            if(expansion && Biome!=null && Biome.enemyChance>0 && Random.value<Biome.enemyChance &&
+               unit.TryGetComponent<EnemyLoot>(out var loot))
+            {
+                loot.itemId=BiomeCatalog.Roll(Biome.enemies,Random.value);
+                loot.pickupPrefab=expansion.pickup;loot.roomParent=transform;
+                loot.minAmount=loot.maxAmount=1;
+            }
         }
     }
 
     public bool IsSpawnPositionClear(Vector2 localPos)
     {
         Vector2 world=transform.TransformPoint(localPos);
-        foreach(var hit in Physics2D.OverlapBoxAll(world,new Vector2(1.8f,1.8f),0f))
-            if(!hit.isTrigger) return false;
-        return true;
+        var filter=new ContactFilter2D{useTriggers=false};
+        return Physics2D.OverlapBox(world,new Vector2(1.8f,1.8f),0f,filter,contacts)==0;
     }
 
-    void Spawn(GameObject prefab, Vector2 localPos)
+    GameObject Spawn(GameObject prefab, Vector2 localPos)
     {
         GameObject e = Instantiate(prefab, transform);
         e.transform.localPosition = localPos;
         alive.Add(e);
         Physics2D.SyncTransforms();
+        return e;
     }
 }

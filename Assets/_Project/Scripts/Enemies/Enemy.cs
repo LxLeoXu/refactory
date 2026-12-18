@@ -4,8 +4,10 @@ public enum EnemyBehavior { Chaser, Runner, Shooter, Tank, Boss }
 
 // Jeden skript pre vsetkych nepriatelov. Rozdiely nastavuj na prefabe.
 [RequireComponent(typeof(Rigidbody2D))]
-public class Enemy : MonoBehaviour, IDamageable
+public partial class Enemy : MonoBehaviour, IDamageable
 {
+        void OnEnable()=>RefactoryEnemyLootArtV030.Track(this,true);
+    void OnDisable()=>RefactoryEnemyLootArtV030.Track(this,false);
     [Header("Typ nepriatela")]
     public EnemyBehavior behavior = EnemyBehavior.Chaser;
 
@@ -69,6 +71,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void Start()
     {
+        if(Industrial)return;
         GameObject p = GameObject.FindGameObjectWithTag("Player");
         if (p != null)
         {
@@ -91,6 +94,7 @@ public class Enemy : MonoBehaviour, IDamageable
         float distance = toPlayer.magnitude;
         Vector2 direction = distance > 0.001f ? toPlayer / distance : Vector2.zero;
 
+        if(Industrial){IndustrialStep(toPlayer,distance);return;}
         switch (behavior)
         {
             case EnemyBehavior.Runner:
@@ -110,6 +114,7 @@ public class Enemy : MonoBehaviour, IDamageable
     void LateUpdate()
     {
         if (bossCombat != null || sprite == null) return;
+        if(Industrial){IndustrialVisual();return;}
         if (Time.time < hitFlashUntil) { sprite.color = Color.white; hitFlashing = true; }
         else if (hitFlashing) { hitFlashing = false; sprite.color = runnerState == RunnerState.Warning ? Color.Lerp(originalColor,Color.red,.65f) : originalColor; }
     }
@@ -196,7 +201,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void TryContactDamage(Collider2D other)
     {
-        if (bossCombat != null || Time.time < nextContactTime) return;
+        if (Industrial || bossCombat != null || Time.time < nextContactTime) return;
         PlayerStats stats = other.GetComponentInParent<PlayerStats>();
         if (stats == null || stats.IsDead) return;
 
@@ -224,10 +229,20 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (bossCombat != null) { bossCombat.TakeDamage(damage, hitDirection); return; }
         if (health <= 0f || damage <= 0f) return;
-        hitFlashUntil = Time.time + 0.12f;
+        hitFlashUntil = Time.time + (PolishOptions.Reduced?0:.095f);
+        float previous=health;
         health = Mathf.Max(0f, health - damage);
+        RefactoryCombatFeelV030.ReportEnemyHit(this,previous-health);
         if (health > 0f) return;
+        RefactoryCombatFeelV030.Fx(transform.position,new Color(1,.62f,.22f),7);
+        if(!Industrial)GJGameMusic.Play(SoundCue.Defeat,transform.position);
 
+        if(Industrial)
+        {
+            GetComponent<EnemyLoot>().Drop();
+            IndustrialEnd();
+            return;
+        }
         // EnemyLoot je volitelny; balicek funguje aj bez loot skriptu.
         Component loot = GetComponent("EnemyLoot");
         if (loot != null) loot.SendMessage("Drop", SendMessageOptions.DontRequireReceiver);

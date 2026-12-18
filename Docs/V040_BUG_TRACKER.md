@@ -1,0 +1,14 @@
+# REFACTORY v0.4.0-rc.1 bug tracker
+
+Use P0 for crashes, lost saves, progression blockers and severe duplication. Use P1 for major gameplay failures, unavoidable damage or severe performance regressions. Use P2 for minor gameplay and UI failures. Use P3 for cosmetic defects.
+
+| ID | Priority | Reproduction and expected behavior | Actual behavior and affected files | Status and verification |
+| --- | --- | --- | --- | --- |
+| QA-017-01 | P2, promote if live impact is reproduced | Inspect serialized room, pickup and sprite references in the listed prefabs. Active references should resolve. | Seven GUIDs in Dungeon.prefab, Slime.prefab and tank2.prefab are missing from scanned metadata. | Fixed seven stale GUIDs. Verified targets and prefab file IDs statically. Dungeon prefab references passed the 17 December Play Mode probe. Slime pickup and tank2 sprites not individually checked in play. |
+| QA-017-02 | P2 | Inspect disabled test.unity and recovery scene copies. Serialized references should resolve if these scenes are used. | Four distinct GUIDs only referenced by test.unity and scenes under Assets/_Recovery are unresolved, including a script in test.unity. | Open. Static evidence. test.unity is disabled in EditorBuildSettings. |
+| QA-017-03 | P3, impact unverified | Inspect the 2D Renderer asset and render a representative gameplay scene. Resources used by the renderer should resolve. | Six debug shader, mesh or texture references in Assets/Settings/Renderer2D.asset did not resolve in the metadata scan. | Open. Verify through AssetDatabase and actual rendering before editing package-owned references. |
+| QA-017-04 | P1 | Enter a dungeon with industrial enemies. They should be about player height. | Enemies, hitboxes and HP bars were 6.25 times too large. Enemy.Configure set the scale before switching the template from Sliced to Simple, and Unity rescaled it. Assets/_Project/Scripts/Enemies/EnemyIndustrial.cs | Fixed. All six variants measured at the expected size in Play Mode. Visual check in the Game view pending. |
+| QA-017-05 | P3 | Stop Play Mode in LevelScene. No exception expected. | MissingReferenceException in ConveyorView.HidePreview (ConveyorView.cs:177) from ConveyorSystem.OnDisable (ConveyorSystem.cs:320). | Open. Reproduced in the Editor and in the test copy. |
+| QA-017-06 | P2 | Enter Crystal Infestation. No "Cannot generate 9 slice" message expected. | One background renderer is the likely source, it could exceed the mesh limit. Assets/_Project/Scripts/Dungeon/DungeonGenerator.cs | Background split into chunks earlier. Not seen since. Visual check pending. |
+
+The initial audit found no confirmed P0/P1 gameplay defects. Play testing later confirmed QA-017-04 (P1), now fixed. Complete Unity verification remains open in DAY17_QA_AND_BALANCING.md.

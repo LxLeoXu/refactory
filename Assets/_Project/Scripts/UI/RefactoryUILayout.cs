@@ -11,6 +11,7 @@ public static class RefactoryUILayout
         public Func<bool> open;
     }
     static readonly List<Modal> modals = new List<Modal>();
+    public static int ResumeFrame=-1;
     public static float UserScale = 1f;
     public static float Scale => Mathf.Max(0.01f, Mathf.Min(Mathf.Clamp(UserScale, 0.75f, 2f), Screen.width / 1280f, Screen.height / 800f));
     public static float Width => Screen.width / Scale;
@@ -25,7 +26,8 @@ public static class RefactoryUILayout
         modals.Add(new Modal { owner = owner, open = open });
     }
 
-    static MonoBehaviour ActiveModal
+    public static MonoBehaviour CurrentPanel=>ActiveModal;
+        static MonoBehaviour ActiveModal
     {
         get
         {
@@ -36,10 +38,18 @@ public static class RefactoryUILayout
         }
     }
 
+    // Pause runs after belts and automation, before ordinary modal Update methods.
+    public static bool ModalHandlesEscape => ActiveModal is DungeonBiomes || ActiveModal is MachineUpgrades || ActiveModal is ResearchManager || ActiveModal is BaseStorageChest || ActiveModal is RefactoryStorageV030 ||
+        ActiveModal is InnerSelfNPC || ActiveModal is RefactoryCraftingUIV030;
+
     public static bool CanDraw(MonoBehaviour owner)
     {
-        if (Time.timeScale == 0f) return false;
+        if (Time.timeScale == 0f || Time.frameCount==ResumeFrame) return false;
+        if (BaseConstruction.HandlesInput) return owner is BaseConstruction || owner is PlayerController;
+        if (ConveyorSystem.HandlesInput && !(owner is ConveyorSystem) && !(owner is PlayerController)) return false;
         var modal = ActiveModal;
+        if (owner is PlayerController && modal is RefactoryCraftingUIV030 craft &&
+            !craft.lockPlayerControlsWhileOpen) return true;
         return modal == null || modal == owner;
     }
 
@@ -50,11 +60,13 @@ public static class RefactoryUILayout
 
     public struct Scope : IDisposable
     {
+        readonly GUISkin previousSkin;
         readonly Matrix4x4 matrix;
         readonly Color color;
         public Scope(MonoBehaviour owner)
         {
             matrix = GUI.matrix;
+            previousSkin=GUI.skin;GUI.skin=PolishPanel.Skin;
             color = GUI.color;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
             if (ActiveModal == owner)
@@ -64,6 +76,6 @@ public static class RefactoryUILayout
                 GUI.color = color;
             }
         }
-        public void Dispose() { GUI.matrix = matrix; GUI.color = color; }
+        public void Dispose() { GUI.skin=previousSkin;GUI.matrix = matrix; GUI.color = color; }
     }
 }

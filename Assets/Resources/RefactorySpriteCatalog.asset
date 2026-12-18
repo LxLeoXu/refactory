@@ -13,6 +13,204 @@ MonoBehaviour:
   m_Name: RefactorySpriteCatalog
   m_EditorClassIdentifier: Assembly-CSharp::RefactorySpriteCatalog
   entries:
+  - key: Trim/Vent
+    sprite: {fileID: 21300000, guid: 02fcfa35faeb41bfa1c0579732e9199f, type: 3}
+  - key: Trim/Stripe
+    sprite: {fileID: 21300000, guid: 1884b4ba01b64e9aa92fd98234446dea, type: 3}
+  - key: Trim/Pipe
+    sprite: {fileID: 21300000, guid: a430bc378aef4072a5fcc8a36034eab8, type: 3}
+  - key: Trim/Meter
+    sprite: {fileID: 21300000, guid: 798f7928c6d94459b282d34566e69a44, type: 3}
+  - key: Trim/Blocked
+    sprite: {fileID: 21300000, guid: d936d2fc9b3244b48e7f70a688878264, type: 3}
+  - key: Overmind/Zone
+    sprite: {fileID: 21300000, guid: a366adf892ee41a4a921d7d49178ec58, type: 3}
+  - key: Overmind/Shift
+    sprite: {fileID: 21300000, guid: e95ba3f4198e401ea4617f1c9fd0d1a7, type: 3}
+  - key: Overmind/Pylon
+    sprite: {fileID: 21300000, guid: 331e710df349441eb105420688fac4bb, type: 3}
+  - key: Overmind/Portrait
+    sprite: {fileID: 21300000, guid: ba9fe1412c494787a9875c8e1323fed8, type: 3}
+  - key: Overmind/Overload
+    sprite: {fileID: 21300000, guid: 6accf16e2aa943e89aff0b587c18bdd3, type: 3}
+  - key: Overmind/Offline
+    sprite: {fileID: 21300000, guid: 5db7e441172747828cf05774610500cc, type: 3}
+  - key: Overmind/Module
+    sprite: {fileID: 21300000, guid: cb9400b141fb466fa149fd9b11056edd, type: 3}
+  - key: Overmind/LiveLane
+    sprite: {fileID: 21300000, guid: 4747426829e94b19a70d8b1585ab9088, type: 3}
+  - key: Overmind/Lane
+    sprite: {fileID: 21300000, guid: ed88471a4a454611b6150edc2464d8e1, type: 3}
+  - key: Overmind/III
+    sprite: {fileID: 21300000, guid: edac04f3ae28430a9b6326c2bf335133, type: 3}
+  - key: Overmind/II
+    sprite: {fileID: 21300000, guid: eb061cee800f41ae86a5951c7280736f, type: 3}
+  - key: Overmind/I
+    sprite: {fileID: 21300000, guid: 23abf366c65b4bf6b17502bbef12a5eb, type: 3}
+  - key: Overmind/Hit
+    sprite: {fileID: 21300000, guid: 587d9e789b5e48bb97ed500c317f9833, type: 3}
+  - key: Overmind/Field
+    sprite: {fileID: 21300000, guid: 9c5029947db6464a86c92206fe7f95e8, type: 3}
+  - key: Overmind/Empty
+    sprite: {fileID: 21300000, guid: 6fe0e60b32684837ba57e4886bc48df0, type: 3}
+  - key: Overmind/Down
+    sprite: {fileID: 21300000, guid: 23b88ff06cb14b25a15559a1f9f803b7, type: 3}
+  - key: Overmind/Dormant
+    sprite: {fileID: 21300000, guid: fe467cfb386646bbb617c4f9d80844e4, type: 3}
+  - key: Overmind/Cache
+    sprite: {fileID: 21300000, guid: 54d256a5e6ae427a84b29dad6fff1688, type: 3}
+  - key: Overmind/Active
+    sprite: {fileID: 21300000, guid: b09e93650b184d2aa31982badb5ad38f, type: 3}
+  - key: Biomes/Warning
+    sprite: {fileID: 21300000, guid: d591a1f275b7452a906823a83a316dd3, type: 3}
+  - key: Biomes/Wall
+    sprite: {fileID: 21300000, guid: 3dac33cafa124ea3b94448f3afacc0b4, type: 3}
+  - key: ItemIcons/unstable_core
+    sprite: {fileID: 21300000, guid: 4f77d21990bc4104b8384bc8a5b9ee7e, type: 3}
+  - key: Biomes/Ruins
+    sprite: {fileID: 21300000, guid: 09562c54bf404041b73eac4acc532864, type: 3}
+  - key: Biomes/Reactor
+    sprite: {fileID: 21300000, guid: 8e99ae60065e4cc197aaf3ec7a42b400, type: 3}
+  - key: Biomes/Opened
+    sprite: {fileID: 21300000, guid: 61942b3525cb4b0d86966e2e7702aa79, type: 3}
+  - key: Biomes/Mote
+    sprite: {fileID: 21300000, guid: e77b5eefe5b54902bbc652e5ffe4258b, type: 3}
+  - key: Biomes/LabFloor
+    sprite: {fileID: 21300000, guid: c707b2077b934866a832f7ceb386ddf2, type: 3}
+  - key: Biomes/Infestation
+    sprite: {fileID: 21300000, guid: 732eced48e254d16baefa77f2e46cf09, type: 3}
+  - key: Biomes/Glow
+    sprite: {fileID: 21300000, guid: 51959dd3af874cd4ab94d9160d660fdd, type: 3}
+  - key: Biomes/Floor
+    sprite: {fileID: 21300000, guid: 8675a37b71bf459c95206e5c8cace384, type: 3}
+  - key: Biomes/Equipment
+    sprite: {fileID: 21300000, guid: 68c54a13d38d4196beaba0f7222d96cb, type: 3}
+  - key: Biomes/Dormant
+    sprite: {fileID: 21300000, guid: b7134c912296481da34de4f7aeda32e3, type: 3}
+  - key: Biomes/Door
+    sprite: {fileID: 21300000, guid: e719f67dd606460da09ab9f7c108b87a, type: 3}
+  - key: ItemIcons/crystal_shard
+    sprite: {fileID: 21300000, guid: 941651b17e00435a81f5888c1aab3710, type: 3}
+  - key: Biomes/Corner
+    sprite: {fileID: 21300000, guid: 8547ab435da0488fa3a2422713c08ede, type: 3}
+  - key: Biomes/Container
+    sprite: {fileID: 21300000, guid: d6a2536628944a51aba0dba742a2bcf8, type: 3}
+  - key: Biomes/Cluster
+    sprite: {fileID: 21300000, guid: cbd448510e624e9f968381497c960335, type: 3}
+  - key: ItemIcons/charged_crystal
+    sprite: {fileID: 21300000, guid: d1321cc920684da19f6b19e34e1d5166, type: 3}
+  - key: ItemIcons/ancient_circuit
+    sprite: {fileID: 21300000, guid: 5736b6de06dc48a3bb0d4573de4be504, type: 3}
+  - key: Biomes/Active
+    sprite: {fileID: 21300000, guid: 954f3ffb02ad4caf84bd4ce0d0351e6a, type: 3}
+  - key: IndustrialEnemies/worker_Stride
+    sprite: {fileID: 21300000, guid: 1cc5be27f7d947598dd9398216827227, type: 3}
+  - key: IndustrialEnemies/worker_Step
+    sprite: {fileID: 21300000, guid: 17d4ce026d7f4968975ca23aebcba133, type: 3}
+  - key: IndustrialEnemies/worker_Idle
+    sprite: {fileID: 21300000, guid: c98d61c5184a4e88968f24d7c921b8e1, type: 3}
+  - key: IndustrialEnemies/worker_Hit
+    sprite: {fileID: 21300000, guid: fe654c5c254e4d81a971a74b9470111c, type: 3}
+  - key: IndustrialEnemies/worker_Fade
+    sprite: {fileID: 21300000, guid: d8fa8524b46049809e08e849b05e4a40, type: 3}
+  - key: IndustrialEnemies/worker_Down
+    sprite: {fileID: 21300000, guid: 0a155e5030574342a70a837511060d35, type: 3}
+  - key: IndustrialEnemies/worker_Breathe
+    sprite: {fileID: 21300000, guid: 4edf6b1b8dcc400c90a6513ab4174696, type: 3}
+  - key: IndustrialEnemies/worker_Attack
+    sprite: {fileID: 21300000, guid: 144cba7660314258b8bdefed4a6dbc9c, type: 3}
+  - key: IndustrialEnemies/Warning
+    sprite: {fileID: 21300000, guid: 9123409c0cd14beeb4f1e9ebcb32a378, type: 3}
+  - key: IndustrialEnemies/overseer_Stride
+    sprite: {fileID: 21300000, guid: e60ac480762146f2b5f4e0568d92a3dd, type: 3}
+  - key: IndustrialEnemies/overseer_Step
+    sprite: {fileID: 21300000, guid: 447781e18cce42e4b9ef7263f97f47e6, type: 3}
+  - key: IndustrialEnemies/overseer_Idle
+    sprite: {fileID: 21300000, guid: bd73ce3416e94aaea18eb54cd994d836, type: 3}
+  - key: IndustrialEnemies/overseer_Hit
+    sprite: {fileID: 21300000, guid: 7aa49780b12c4ca88780b0cf7f11730e, type: 3}
+  - key: IndustrialEnemies/overseer_Fade
+    sprite: {fileID: 21300000, guid: 8f41727b461e4ca8bf3aae01a6d12232, type: 3}
+  - key: IndustrialEnemies/overseer_Down
+    sprite: {fileID: 21300000, guid: 82bd02d81d4c4cfd9e99ab0411ba6331, type: 3}
+  - key: IndustrialEnemies/overseer_Breathe
+    sprite: {fileID: 21300000, guid: ea29d857295141499fe2428c43c28472, type: 3}
+  - key: IndustrialEnemies/overseer_Attack
+    sprite: {fileID: 21300000, guid: 2efb6f0c98264bc697e7b6f4e656129a, type: 3}
+  - key: IndustrialEnemies/mutant_Stride
+    sprite: {fileID: 21300000, guid: b20fb9ce7dc844dab79c01966e90af7c, type: 3}
+  - key: IndustrialEnemies/mutant_Step
+    sprite: {fileID: 21300000, guid: 244adecbb8ca4ad390b8932f983f1f79, type: 3}
+  - key: IndustrialEnemies/mutant_Idle
+    sprite: {fileID: 21300000, guid: 1fbc6ec1debf40448766405140b18c1f, type: 3}
+  - key: IndustrialEnemies/mutant_Hit
+    sprite: {fileID: 21300000, guid: 51864bd7328748aba59307e8808f6766, type: 3}
+  - key: IndustrialEnemies/mutant_Fade
+    sprite: {fileID: 21300000, guid: 61c3186a39324312adcb6adfd47b3cab, type: 3}
+  - key: IndustrialEnemies/mutant_Down
+    sprite: {fileID: 21300000, guid: be57b522729e464887dc43e55b6fe8aa, type: 3}
+  - key: IndustrialEnemies/mutant_Breathe
+    sprite: {fileID: 21300000, guid: 7aeaccfb288f4cf7bb8528c83279bbcb, type: 3}
+  - key: IndustrialEnemies/mutant_Attack
+    sprite: {fileID: 21300000, guid: 072f0af8dd66467dbe63b3156d65f5fe, type: 3}
+  - key: IndustrialEnemies/guardian_Stride
+    sprite: {fileID: 21300000, guid: aaf350cbe48e45d1a25748435b303eea, type: 3}
+  - key: IndustrialEnemies/guardian_Step
+    sprite: {fileID: 21300000, guid: 1cf31c6a796f4b48af3391e83cc39220, type: 3}
+  - key: IndustrialEnemies/guardian_Idle
+    sprite: {fileID: 21300000, guid: 6f2b3f4058ea4da28234304667224b25, type: 3}
+  - key: IndustrialEnemies/guardian_Hit
+    sprite: {fileID: 21300000, guid: 9d02f8a75c314c1ab70f44b28a44cb28, type: 3}
+  - key: IndustrialEnemies/guardian_Fade
+    sprite: {fileID: 21300000, guid: 7a1abf9c8513429a835d84646ef94f19, type: 3}
+  - key: IndustrialEnemies/guardian_Down
+    sprite: {fileID: 21300000, guid: d94cf277db5948819047902c6912c8f3, type: 3}
+  - key: IndustrialEnemies/guardian_Breathe
+    sprite: {fileID: 21300000, guid: 0f6ef06219ef4c7d9a72a389ab2c5a4e, type: 3}
+  - key: IndustrialEnemies/guardian_Attack
+    sprite: {fileID: 21300000, guid: 9337b4664f8744559de4cd0182a92d67, type: 3}
+  - key: IndustrialEnemies/Elite
+    sprite: {fileID: 21300000, guid: 42ed153ebb0c4993a74681203fd8b566, type: 3}
+  - key: IndustrialEnemies/drone_Stride
+    sprite: {fileID: 21300000, guid: ab87ea94a0234d8aa67ebd882065cec0, type: 3}
+  - key: IndustrialEnemies/drone_Step
+    sprite: {fileID: 21300000, guid: a16bf4135b1b4c958ace47f8990545ad, type: 3}
+  - key: IndustrialEnemies/drone_Idle
+    sprite: {fileID: 21300000, guid: adda5126c3c043d98fbac157e607252c, type: 3}
+  - key: IndustrialEnemies/drone_Hit
+    sprite: {fileID: 21300000, guid: 905028833b9f4fafbd6e6702cb9159c5, type: 3}
+  - key: IndustrialEnemies/drone_Fade
+    sprite: {fileID: 21300000, guid: 5c0411c8cb02476d86c8fff86e0b3b80, type: 3}
+  - key: IndustrialEnemies/drone_Down
+    sprite: {fileID: 21300000, guid: 39b41036773d4f249c13c4397a7bcd9e, type: 3}
+  - key: IndustrialEnemies/drone_Breathe
+    sprite: {fileID: 21300000, guid: 705e52d428e04527b19662ef969f13e9, type: 3}
+  - key: IndustrialEnemies/drone_Attack
+    sprite: {fileID: 21300000, guid: 46f5754eec314b0499c9948e9ada6c37, type: 3}
+  - key: IndustrialEnemies/Crystal
+    sprite: {fileID: 21300000, guid: d345b5a3c09b48b8b96533cf10b2e9b8, type: 3}
+  - key: IndustrialEnemies/crawler_Stride
+    sprite: {fileID: 21300000, guid: 1d71a87a80454e5081d5407c762bf67e, type: 3}
+  - key: IndustrialEnemies/crawler_Step
+    sprite: {fileID: 21300000, guid: c10934f26d7044c8a7b35ee6ac201180, type: 3}
+  - key: IndustrialEnemies/crawler_Idle
+    sprite: {fileID: 21300000, guid: 8ec5cad9cdcc4a1097912b9dc5c6edac, type: 3}
+  - key: IndustrialEnemies/crawler_Hit
+    sprite: {fileID: 21300000, guid: 16864ec8f8034b09a4640836dc649b65, type: 3}
+  - key: IndustrialEnemies/crawler_Fade
+    sprite: {fileID: 21300000, guid: 9a02fa360bc948e189fbb2b9de68c9c2, type: 3}
+  - key: IndustrialEnemies/crawler_Down
+    sprite: {fileID: 21300000, guid: 7eb8bcf1f7f84a7ebe0083dab9c9b7bf, type: 3}
+  - key: IndustrialEnemies/crawler_Breathe
+    sprite: {fileID: 21300000, guid: d636722faeff4536b91f9f8e157fd526, type: 3}
+  - key: IndustrialEnemies/crawler_Attack
+    sprite: {fileID: 21300000, guid: b94d0c33b7b84619b632f4a1cc111214, type: 3}
+  - key: IndustrialEnemies/Bar
+    sprite: {fileID: 21300000, guid: 370bb69e366d473f8d88daab81267b86, type: 3}
+  - key: IndustrialEnemies/Aim
+    sprite: {fileID: 21300000, guid: d291caf362d748cb9d3e8ed05d95ad5e, type: 3}
+  - key: ItemIcons/research_data
+    sprite: {fileID: 21300000, guid: cd98972d75d646d6abc259d605d8366c, type: 3}
   - key: DungeonTiles/background_void
     sprite: {fileID: 21300000, guid: 3537bd31d35a64c44bcb8551aa741a27, type: 3}
   - key: DungeonTiles/chest_closed

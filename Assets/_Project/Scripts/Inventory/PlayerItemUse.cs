@@ -55,20 +55,40 @@ public class PlayerItemUse : MonoBehaviour
         }
     }
 
+    public bool TryEatFood(string id)
+    {
+        if (stats == null || stats.IsDead || !RefactoryUILayout.CanDraw(this)) return false;
+        var food = ItemDatabase.Find(id);
+        if (food == null || !food.IsFood) return false;
+        float hunger = Mathf.Min(food.hungerRestore, stats.maxHunger - stats.Hunger);
+        float health = Mathf.Min(food.healthRestore, stats.maxHealth - stats.Health);
+        if (hunger <= 0f && health <= 0f)
+        {
+            GameplayFeedback.Show(Loc.T("Jedlo teraz nepotrebujes"));
+            return false;
+        }
+        if (!inventory.RemoveItem(id, 1)) return false;
+        if (hunger > 0f) stats.Eat(hunger);
+        if (health > 0f) stats.Heal(health);
+        GameplayFeedback.Show(Loc.T(food.name) + (hunger > 0 ? $" +{hunger:0.#} {Loc.T("jedla")}" : "") +
+            (health > 0 ? $" +{health:0.#} HP" : ""));
+        return true;
+    }
+
     public bool UseHealthPotion()
     {
         if(stats.IsDead || !RefactoryUILayout.CanDraw(this))return false;
-        if(stats.Health>=stats.maxHealth){GameplayFeedback.Show("Zdravie je plne");return false;}
-        if(!inventory.RemoveItem("health_potion",1)){GameplayFeedback.Show("Nemas liecivy elixir");return false;}
-        stats.Heal(potionHeal);GameplayFeedback.Show("Obnovene zdravie: +"+potionHeal);return true;
+        if(stats.Health>=stats.maxHealth){GameplayFeedback.Show(Loc.T("Zdravie je plne"));return false;}
+        if(!inventory.RemoveItem("health_potion",1)){GameplayFeedback.Show(Loc.T("Nemas liecivy elixir"));return false;}
+        stats.Heal(potionHeal);GameplayFeedback.Show(Loc.T("Obnovene zdravie: +")+potionHeal);return true;
     }
     public bool UseWeaponUpgrade()
     {
         if(stats.IsDead || !RefactoryUILayout.CanDraw(this))return false;
-        if(WeaponUpgradeLevel>=maxWeaponUpgrades){GameplayFeedback.Show("Zbran je maximalne vylepsena");return false;}
-        if(!inventory.RemoveItem("weapon_upgrade",1)){GameplayFeedback.Show("Chyba vylepsenie zbrane");return false;}
+        if(WeaponUpgradeLevel>=maxWeaponUpgrades){GameplayFeedback.Show(Loc.T("Zbran je maximalne vylepsena"));return false;}
+        if(!inventory.RemoveItem("weapon_upgrade",1)){GameplayFeedback.Show(Loc.T("Chyba vylepsenie zbrane"));return false;}
         WeaponUpgradeLevel++;controller.projectileDamage+=weaponDamageBonus;
-        GameplayFeedback.Show("Zbran +"+weaponDamageBonus+" DMG ("+WeaponUpgradeLevel+"/"+maxWeaponUpgrades+")");return true;
+        GameplayFeedback.Show(Loc.T("Zbran +")+weaponDamageBonus+" DMG ("+WeaponUpgradeLevel+"/"+maxWeaponUpgrades+")");return true;
     }
     public bool UseArmorUpgrade()
     {
@@ -76,10 +96,10 @@ public class PlayerItemUse : MonoBehaviour
         var buffs=GetComponent<PlayerBuffs>();
         float temporary=buffs!=null ? buffs.ShieldContribution : 0f;
         float baseArmor=Mathf.Max(0,stats.armorReduction-temporary);
-        if(baseArmor>=maxArmorReduction-.0001f){GameplayFeedback.Show("Pancier je maximalne vylepseny");return false;}
-        if(!inventory.RemoveItem("armor_upgrade",1)){GameplayFeedback.Show("Chyba vylepsenie panciera");return false;}
+        if(baseArmor>=maxArmorReduction-.0001f){GameplayFeedback.Show(Loc.T("Pancier je maximalne vylepseny"));return false;}
+        if(!inventory.RemoveItem("armor_upgrade",1)){GameplayFeedback.Show(Loc.T("Chyba vylepsenie panciera"));return false;}
         stats.armorReduction+=Mathf.Min(armorBonus,maxArmorReduction-baseArmor);
-        GameplayFeedback.Show("Pancier: "+Mathf.RoundToInt((stats.armorReduction-temporary)*100)+" %");return true;
+        GameplayFeedback.Show(Loc.T("Pancier: ")+Mathf.RoundToInt((stats.armorReduction-temporary)*100)+" %");return true;
     }
 
     void OnGUI()

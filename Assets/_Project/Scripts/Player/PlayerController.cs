@@ -122,6 +122,7 @@ public class PlayerController : MonoBehaviour
 
     void OnDisable()
     {
+        if(pose){pose.enabled=false;if(playerSprite)playerSprite.forceRenderingOff=false;}
         moveAction.Disable();
         dashAction.Disable();
         attackAction.Disable();
@@ -156,7 +157,35 @@ public class PlayerController : MonoBehaviour
         UpdateAim();
         HandleDash();
         UpdateDashTrail();
-        if (!HUD.PointerOverInventory) HandleAttack();
+        if (!ConveyorSystem.HandlesInput && !HUD.PointerOverInventory) HandleAttack();
+    }
+
+    // Keep the original sprite as the direction and color source. Only the render child moves.
+    SpriteRenderer pose;
+    float strike,nextStep;
+    public void PresentShot(){strike=Time.time+.13f;GJGameMusic.Play(SoundCue.Attack);}
+    void LateUpdate()
+    {
+        if(!playerSprite || Time.timeScale<=0)return;
+        if(!pose)
+        {
+            pose=new GameObject("Player pose").AddComponent<SpriteRenderer>();
+            pose.transform.SetParent(playerSprite.transform,false);
+            pose.sharedMaterial=playerSprite.sharedMaterial;
+            playerSprite.forceRenderingOff=true;
+        }
+        playerSprite.forceRenderingOff=true;pose.enabled=playerSprite.enabled;
+        pose.sprite=playerSprite.sprite;pose.color=playerSprite.color;
+        pose.flipX=playerSprite.flipX;pose.flipY=playerSprite.flipY;
+        pose.sortingLayerID=playerSprite.sortingLayerID;pose.sortingOrder=Mathf.Max(5,playerSprite.sortingOrder);
+        bool moving=!isDashing && rb.linearVelocity.sqrMagnitude>.16f;
+        if(moving && Time.time>nextStep){nextStep=Time.time+.31f;GJGameMusic.Play(SoundCue.Step);}
+        float kick=Mathf.Clamp01((strike-Time.time)/.13f);
+        float walk=moving?Mathf.Sin(Time.time*10):0;
+        float lift=moving?Mathf.Abs(walk)*.055f:.018f*Mathf.Sin(Time.time*2.7f);
+        Vector3 offset=Vector3.up*lift-(Vector3)aimDir*(kick*.075f);
+        pose.transform.localPosition=PolishOptions.Reduced?Vector3.zero:offset;
+        pose.transform.localRotation=Quaternion.Euler(0,0,PolishOptions.Reduced?0:walk*3);
     }
 
     void FixedUpdate()
@@ -196,6 +225,7 @@ public class PlayerController : MonoBehaviour
             // dash v smere pohybu, ak stojíš, tak smerom k mieridlu
             dashDir = moveInput.sqrMagnitude > 0.01f ? moveInput.normalized : aimDir;
             isDashing = true;
+            GJGameMusic.Play(SoundCue.Dash);if(cam && cam.TryGetComponent<CameraFollow>(out var follow) && follow.dashShake>0)follow.Shake(.075f,follow.dashShake);
             dashEndTime = Time.time + Mathf.Max(0.01f, dashDuration);
             // Ochrana moze trvat o kratku chvilu dlhsie ako samotny dash.
             dashProtectionEndTime = Time.time + Mathf.Max(0f, dashInvulnerabilityDuration);
@@ -217,6 +247,7 @@ public class PlayerController : MonoBehaviour
     void SpawnDashAfterimage()
     {
         if (playerSprite == null || playerSprite.sprite == null) return;
+        if(PolishOptions.Reduced || RefactoryCombatFeelV030.Trail(pose?pose:playerSprite,dashTrailLifetime,dashTrailOpacity))return;
 
         // Kopia obrazku bez collidera: nenaraza do stien ani do nepriatelov.
         GameObject ghost = new GameObject("DashAfterimage");
@@ -269,11 +300,11 @@ public class PlayerController : MonoBehaviour
             const float width = 180f;
             float x = Mathf.Max(8f, RefactoryUILayout.Width - width - 12f);
             float y = Mathf.Max(8f, RefactoryUILayout.Height - 76f);
-            GUI.Box(new Rect(x, y, width, 64f), "DASH [SPACE]");
+            GUI.Box(new Rect(x, y, width, 64f), Loc.T("DASH [SPACE]"));
 
             float remaining = DashCooldownRemaining;
             GUI.Label(new Rect(x + 12f, y + 23f, width - 24f, 20f),
-                remaining <= 0f ? "READY" : "Cooldown: " + remaining.ToString("0.0") + " s");
+                remaining <= 0f ? Loc.T("READY") : Loc.T("Cooldown: ") + remaining.ToString("0.0") + " s");
 
             GUI.Box(new Rect(x + 12f, y + 46f, width - 24f, 9f), GUIContent.none);
             float progress = remaining <= 0f
@@ -296,6 +327,7 @@ public class PlayerController : MonoBehaviour
         return;
 
     nextFireTime = Time.time + fireRate;
+        PresentShot();
 
     float spread = UnityEngine.Random.Range(-spreadAngle, spreadAngle);
     Vector2 dir = Quaternion.Euler(0, 0, spread) * aimDir;

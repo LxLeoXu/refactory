@@ -71,6 +71,13 @@ public class DungeonRoomExtras : MonoBehaviour
         }
     }
 
+    public void RevealCoreCache()
+    {
+        if(chestSpawned || room.Prizes==null)return;
+        rewardPosition=new Vector2(0,2.4f);
+        SpawnChest(LootChestTier.Boss);
+    }
+
     void SpawnChest(LootChestTier tier)
     {
         chestSpawned = true;
@@ -92,7 +99,9 @@ public class DungeonRoomExtras : MonoBehaviour
         LootChest loot = chest.GetComponent<LootChest>();
         if (loot == null) loot = chest.AddComponent<LootChest>();
         if(kind==DungeonRoomKind.Maze) loot.rewardScatterRadius=0.15f;
+        if(room.Variation!=null)loot.SetBiome(room.Biome,room.Variation.container);
         loot.SetTier(tier);
+        if(room.Prizes!=null)loot.SetCore(room);
     }
 
     void ApplyRoomTiles()

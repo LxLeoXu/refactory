@@ -3,7 +3,7 @@ using UnityEngine;
 // Originalne hudobne loopy: Base / Dungeon / Boss.
 // NemenÃ­ existujuce komponenty hraca ani dungeonu.
 [DisallowMultipleComponent]
-public class GJGameMusic : MonoBehaviour
+public partial class GJGameMusic : MonoBehaviour
 {
     public enum MusicArea { Base, Dungeon, Boss }
 
@@ -44,6 +44,7 @@ public class GJGameMusic : MonoBehaviour
         second = gameObject.AddComponent<AudioSource>();
         Configure(first);
         Configure(second);
+        InitSound();
     }
 
     static void Configure(AudioSource source)
@@ -56,12 +57,13 @@ public class GJGameMusic : MonoBehaviour
 
     void Start()
     {
-        ChangeMusic(MusicArea.Base);
+        if(!menu)ChangeMusic(MusicArea.Base);
     }
 
     void Update()
     {
-        if (autoDetectRoom && Time.unscaledTime >= nextCheck)
+        if(!MixSound())return;
+        if (!menu && autoDetectRoom && Time.unscaledTime >= nextCheck)
         {
             nextCheck = Time.unscaledTime + 0.35f;
             DetectRoom();
@@ -76,7 +78,7 @@ public class GJGameMusic : MonoBehaviour
     void Fade(AudioSource source, ref float gain, float step)
     {
         gain = Mathf.MoveTowards(gain, source == current ? 1f : 0f, step);
-        source.volume = gain * Mathf.Clamp01(volume) * Mathf.Clamp01(PlayerPrefs.GetFloat("MusicVolume",1f));
+        source.volume = gain * Mathf.Clamp01(volume) * PolishOptions.Gain(1);
         if (source != current && source.isPlaying && gain <= 0.0001f) source.Stop();
     }
 
@@ -168,6 +170,7 @@ public class GJGameMusic : MonoBehaviour
 
     void OnDestroy()
     {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded-=Loaded;
         if (instance == this) instance = null;
     }
 }

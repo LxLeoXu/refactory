@@ -9,6 +9,12 @@ public class ItemData
     public string id, name, type, description;
     public int maxStack = 99;
     public ItemRarity rarity;
+    [Min(0)] public float hungerRestore;
+    [Min(0)] public float healthRestore;
+    public bool IsFood => type == "Consumable" && (hungerRestore > 0 || healthRestore > 0);
+    public string DescriptionWithEffects => !IsFood ? Loc.T(description) :
+        Loc.T(description) + Loc.T("\nPravy klik: +") + hungerRestore.ToString("0.#") + Loc.T(" jedla") +
+        (healthRestore > 0 ? " / +" + healthRestore.ToString("0.#") + " HP" : "");
 }
 [Serializable] public class ItemCollection { public ItemData[] items; }
 
@@ -53,7 +59,7 @@ public class ItemDatabase : MonoBehaviour
         EnsureLoaded(); return id != null && catalog.TryGetValue(id, out var data) ? data : null;
     }
     public ItemData GetItem(string id) => Find(id);
-    public static string DisplayName(string id) => Find(id)?.name ?? id;
+    public static string DisplayName(string id) => Loc.T(Find(id)?.name) ?? id;
     public static int StackLimit(string id) => Mathf.Max(1, Find(id)?.maxStack ?? 99);
     public static Color RarityColor(ItemRarity rarity) => rarity == ItemRarity.Epic ? new Color(.85f,.5f,1f)
         : rarity == ItemRarity.Rare ? new Color(.4f,.8f,1f) : rarity == ItemRarity.Uncommon ? new Color(.5f,1f,.65f) : Color.white;

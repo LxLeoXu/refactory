@@ -8,6 +8,7 @@ public class DungeonSpikeTrap : MonoBehaviour
     [Min(0.1f)] public float hitCooldown = 1.25f;
     public bool timed;
     public bool pixelArt;
+    [System.NonSerialized] public Sprite[] biomeFrames;
     public float safeTime=1.5f, warningTime=0.9f, activeTime=1.1f, phaseOffset;
     public Color warningColor=new Color(1f,0.75f,0.12f);
     public Room owner;
@@ -29,10 +30,17 @@ public class DungeonSpikeTrap : MonoBehaviour
     {
         if(!timed) { CurrentPhase=Phase.Active; DamageOccupants(); return; }
         if(!started && (owner==null || owner.HasEntered)) { started=true; startedAt=Time.time; }
+        var previous=CurrentPhase;
         CurrentPhase=started ? EvaluatePhase(Mathf.Max(0f,Time.time-startedAt-phaseOffset),safeTime,warningTime,activeTime) : Phase.Safe;
-        if(visual!=null && pixelArt)
+        if(visual && biomeFrames!=null)
         {
-            visual.sprite=DungeonTrapPixelArt.Frame(CurrentPhase,Mathf.FloorToInt(Time.time*6f)%2==0);
+            if(previous!=CurrentPhase && CurrentPhase==Phase.Warning && visual.isVisible)GJGameMusic.Play(SoundCue.Anomaly,transform.position);
+            visual.sprite=biomeFrames[(int)CurrentPhase];
+            visual.color=Color.white;
+        }
+        else if(visual!=null && pixelArt)
+        {
+            visual.sprite=DungeonTrapPixelArt.Frame(CurrentPhase,!PolishOptions.Reduced && Mathf.FloorToInt(Time.time*3f)%2==0);
             visual.color=Color.white;
         }
         else if(visual!=null)

@@ -54,6 +54,7 @@ public class DungeonGenerator : MonoBehaviour
 
     public int CurrentDungeonLevel { get; private set; }
     int generatedRunCount;
+    public int NextLevel=>increaseDifficultyEachRun?Mathf.Clamp(generatedRunCount+1,1,Mathf.Max(1,maxDifficultyLevel)):1;
 
     [Header("Farby (ak nie su textury)")]
     public Color floorColor = new Color(0.18f, 0.18f, 0.22f);
@@ -106,6 +107,8 @@ public class DungeonGenerator : MonoBehaviour
         var cells=plan.cells;
         var origin=Vector2Int.zero;
         var bossCell=plan.boss;
+        var bossPack=GetComponent<BossExpansion>();
+        bool crystalBoss=bossPack && bossPack.isActiveAndEnabled && bossPack.rules.Matches(bossPack.biomes.Active?.id,CurrentDungeonLevel);
 
         // Dalsie typy: pri >= 10 miestnostiach su zarucene Treasure, Rest,
         // Supply, Ambush, Ruins aj aspon jedna obycajna Battle room.
@@ -165,6 +168,11 @@ public class DungeonGenerator : MonoBehaviour
                 heights[pair.Key.y]=Mathf.Max(heights[pair.Key.y],mazeMinimum.y,5f*pitch+4f);
             }
 
+        if(crystalBoss)
+        {
+            widths[bossCell.x]=Mathf.Max(widths[bossCell.x],22);
+            heights[bossCell.y]=Mathf.Max(heights[bossCell.y],16);
+        }
         Dictionary<Vector2Int, Vector2> positions = new Dictionary<Vector2Int, Vector2>();
         Dictionary<Vector2Int, Vector2> sizes = new Dictionary<Vector2Int, Vector2>();
         foreach (Vector2Int c in cells)
@@ -176,6 +184,11 @@ public class DungeonGenerator : MonoBehaviour
 
         if (useDungeonTileArt) CreateBackground(cells, positions, sizes);
 
+        var expansion=GetComponent<EnemyExpansion>();
+        var selector=GetComponent<DungeonBiomes>();
+        var profile=selector?selector.Active:null;
+        bool themed=profile!=null && profile.rooms.Length>0;
+        bool tiles=useDungeonTileArt || themed;
         Room startRoom = null;
         foreach (Vector2Int c in cells)
         {
@@ -218,15 +231,18 @@ public class DungeonGenerator : MonoBehaviour
             room.Init(c, roomType, sizes[c], connected, enemies, bossPrefab, amount,
                 cameraFollow, floorColor, wallColor, doorColor);
 
+            if(!peaceful && roomType==RoomType.Normal && expansion && expansion.isActiveAndEnabled)
+                room.SetExpansion(expansion,CurrentDungeonLevel,kind==DungeonRoomKind.Elite);
+
             // Room.Build() uklada skutocne rozmery sten do localScale.
             // Ulozime ich SKOR, nez DungeonRoomExtras nastavi tiled sprity.
-            Dictionary<Transform, Vector2> roomGeometry = useDungeonTileArt
+            Dictionary<Transform, Vector2> roomGeometry = tiles
                 ? CaptureRoomGeometry(go.transform)
                 : null;
 
             DungeonRoomExtras extras = go.AddComponent<DungeonRoomExtras>();
-            extras.Setup(room, kind, chestPrefab, useDungeonTileArt, chestChanceInBattle,
-                sizes[c], generateObstacles, generateTraps, contentProfile, unchecked(LastSeed ^ c.x*73856093 ^ c.y*19349663));
+            extras.Setup(room, kind, chestPrefab, tiles, chestChanceInBattle,
+                sizes[c], generateObstacles && (!themed || kind==DungeonRoomKind.Boss) && !(crystalBoss && kind==DungeonRoomKind.Boss), generateTraps, contentProfile, unchecked(LastSeed ^ c.x*73856093 ^ c.y*19349663));
             generatedRooms.Add(room);
 
             // Bez ohladu na to, ci Extras nastavil scale na 0.32,
@@ -234,6 +250,9 @@ public class DungeonGenerator : MonoBehaviour
             if (useDungeonTileArt)
                 RestoreRoomGeometry(roomGeometry);
 
+            if(profile!=null)room.Dress(profile,kind,generateObstacles,generateTraps);
+            room.Detail(peaceful || kind==DungeonRoomKind.Start);
+            if(crystalBoss && roomType==RoomType.Boss)bossPack.Prepare(room,CurrentDungeonLevel);
             if (kind == DungeonRoomKind.Start) startRoom = room;
         }
 
@@ -241,6 +260,7 @@ public class DungeonGenerator : MonoBehaviour
         {
             if (player != null) player.position = startRoom.transform.position;
             startRoom.ApplyCameraBounds();
+            if(cameraFollow)cameraFollow.SnapToTarget();
         }
         Debug.Log("Dungeon V4: seed " + LastSeed + ", vyprava " + generatedRunCount +
             ", obtiaznost " + CurrentDungeonLevel + "/" + maxDifficultyLevel +
@@ -338,12 +358,27 @@ public class DungeonGenerator : MonoBehaviour
         }
         GameObject bg = new GameObject("DungeonBackground");
         bg.transform.SetParent(transform, false);
-        bg.transform.localPosition = (low + high) * 0.5f;
-        SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.drawMode = SpriteDrawMode.Tiled;
-        sr.size = (high - low) + Vector2.one * 20f;
-        sr.sortingOrder = -50;
+        Vector2 start = low - Vector2.one * 10f;
+        Vector2 extent = (high - low) + Vector2.one * 20f;
+        Vector2 tileSize = sprite.rect.size / sprite.pixelsPerUnit;
+        // A single tiled renderer for the whole map can exceed Unity's mesh limit.
+        Vector2 chunkSize = tileSize * 24f;
+        int columns = Mathf.CeilToInt(extent.x / chunkSize.x);
+        int rows = Mathf.CeilToInt(extent.y / chunkSize.y);
+        for (int y = 0; y < rows; y++)
+        for (int x = 0; x < columns; x++)
+        {
+            Vector2 offset = new Vector2(x * chunkSize.x, y * chunkSize.y);
+            Vector2 size = Vector2.Min(chunkSize, extent - offset);
+            if (size.x <= 0f || size.y <= 0f) continue;
+            var chunk = new GameObject("Background tiles").AddComponent<SpriteRenderer>();
+            chunk.transform.SetParent(bg.transform, false);
+            chunk.transform.localPosition = start + offset + size * .5f;
+            chunk.sprite = sprite;
+            chunk.drawMode = SpriteDrawMode.Tiled;
+            chunk.size = size;
+            chunk.sortingOrder = -50;
+        }
     }
 
     int CountNeighbours(Vector2Int cell, Dictionary<Vector2Int, int> occupied)

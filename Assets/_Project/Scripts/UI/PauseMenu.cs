@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 
+[DefaultExecutionOrder(-100)]
 public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroup;
@@ -25,6 +26,8 @@ public class PauseMenu : MonoBehaviour
 
  private void Update()
 {
+        if (FactoryAutomationPanel.HandlesInput || ConveyorSystem.HandlesInput ||
+            (!isPaused && RefactoryUILayout.ModalHandlesEscape)) return;
     // TEST: Stlačením M počas pauzy sa vráť do menu.
     if (Keyboard.current != null &&
         isPaused &&

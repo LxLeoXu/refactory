@@ -9,11 +9,15 @@ public class EnemyLoot : MonoBehaviour
     [Min(1)] public int maxAmount = 3;
     [Range(0f, 1f)] public float dropChance = 0.75f;
 
+    [System.NonSerialized] public Transform roomParent;
+    bool rolled;
     public void Drop()
     {
-        if (pickupPrefab == null || Random.value > dropChance) return;
+        if(rolled)return;
+        rolled=true;
+        if(pickupPrefab==null || dropChance<=0 || (dropChance<1 && Random.value>=dropChance))return;
 
-        GameObject go = Instantiate(pickupPrefab, transform.position, Quaternion.identity);
+        GameObject go = Instantiate(pickupPrefab, transform.position, Quaternion.identity,roomParent);
         ItemPickup pickup = go.GetComponent<ItemPickup>();
         if (pickup == null)
         {
